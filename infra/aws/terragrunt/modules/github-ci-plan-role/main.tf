@@ -106,17 +106,14 @@ resource "aws_ssm_parameter" "plan_role_arn" {
 }
 
 # Signing in to public ECR: ecr-public:GetAuthorizationToken comes with read access; this is
-# the bearer token it needs.
+# the bearer token it needs. No sts:AWSServiceName condition: public ECR's request doesn't carry
+# it (denied in CI with it), and a bearer token is no use for services the role can't otherwise
+# call.
 data "aws_iam_policy_document" "plan_public_ecr" {
   statement {
     sid       = "PublicEcrSignIn"
     actions   = ["sts:GetServiceBearerToken"]
     resources = ["*"]
-    condition {
-      test     = "StringEquals"
-      variable = "sts:AWSServiceName"
-      values   = ["ecr-public.amazonaws.com"]
-    }
   }
 }
 

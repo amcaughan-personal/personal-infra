@@ -126,12 +126,12 @@ inputs = {
     },
     # Signing in to public ECR, where Karpenter's chart is (anonymous pulls from GitHub's
     # runners get throttled). ecr-public:GetAuthorizationToken comes with read access; this
-    # is the bearer token it needs.
+    # is the bearer token it needs (no sts:AWSServiceName condition: public ECR's request
+    # doesn't carry it).
     {
-      sid        = "PublicEcrSignIn"
-      actions    = ["sts:GetServiceBearerToken"]
-      resources  = ["*"]
-      conditions = [{ test = "StringEquals", variable = "sts:AWSServiceName", values = ["ecr-public.amazonaws.com"] }]
+      sid       = "PublicEcrSignIn"
+      actions   = ["sts:GetServiceBearerToken"]
+      resources = ["*"]
     },
   ]
 
