@@ -124,6 +124,15 @@ inputs = {
       resources  = [format(local.roles, "karpenter"), "arn:aws:iam::${get_aws_account_id()}:role/*-pod-*"]
       conditions = [{ test = "StringEquals", variable = "iam:PassedToService", values = ["pods.eks.amazonaws.com"] }]
     },
+    # Signing in to public ECR, where Karpenter's chart is (anonymous pulls from GitHub's
+    # runners get throttled). ecr-public:GetAuthorizationToken comes with read access; this
+    # is the bearer token it needs.
+    {
+      sid        = "PublicEcrSignIn"
+      actions    = ["sts:GetServiceBearerToken"]
+      resources  = ["*"]
+      conditions = [{ test = "StringEquals", variable = "sts:AWSServiceName", values = ["ecr-public.amazonaws.com"] }]
+    },
   ]
 
   role_arn_name = "LIFECYCLE_ROLE_ARN"
