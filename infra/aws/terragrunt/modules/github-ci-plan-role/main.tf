@@ -104,3 +104,25 @@ resource "aws_ssm_parameter" "plan_role_arn" {
   type        = "String"
   value       = aws_iam_role.plan.arn
 }
+
+# Signing in to public ECR: ecr-public:GetAuthorizationToken comes with read access; this is
+# the bearer token it needs.
+data "aws_iam_policy_document" "plan_public_ecr" {
+  statement {
+    sid       = "PublicEcrSignIn"
+    actions   = ["sts:GetServiceBearerToken"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "sts:AWSServiceName"
+      values   = ["ecr-public.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "plan_public_ecr" {
+  count  = var.public_ecr_pull ? 1 : 0
+  name   = "public_ecr_sign_in"
+  role   = aws_iam_role.plan.id
+  policy = data.aws_iam_policy_document.plan_public_ecr.json
+}
