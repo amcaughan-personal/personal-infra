@@ -196,15 +196,20 @@ data "aws_iam_policy_document" "apply_resources" {
     resources = [local.own_roles]
   }
 
-  statement {
-    sid       = "PassOwnRoles"
-    actions   = ["iam:PassRole"]
-    resources = [local.own_roles]
+  # Only to the services listed; none for a repo whose roles are linked to their users
+  # elsewhere (e.g. data-pipelines' pod roles, by eks-platform).
+  dynamic "statement" {
+    for_each = length(var.pass_role_services) > 0 ? [1] : []
+    content {
+      sid       = "PassOwnRoles"
+      actions   = ["iam:PassRole"]
+      resources = [local.own_roles]
 
-    condition {
-      test     = "StringEquals"
-      variable = "iam:PassedToService"
-      values   = var.pass_role_services
+      condition {
+        test     = "StringEquals"
+        variable = "iam:PassedToService"
+        values   = var.pass_role_services
+      }
     }
   }
 }

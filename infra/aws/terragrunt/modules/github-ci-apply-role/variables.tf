@@ -70,6 +70,6 @@ variable "boundary_statements" {
 }
 
 variable "pass_role_services" {
-  description = "Services the repo's roles may be passed to, e.g. lambda.amazonaws.com."
+  description = "Services the repo's roles may be passed to, e.g. lambda.amazonaws.com. Empty: none."
   type        = list(string)
 }
