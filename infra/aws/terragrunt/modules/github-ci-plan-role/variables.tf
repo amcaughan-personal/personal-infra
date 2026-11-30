@@ -27,3 +27,9 @@ variable "shared_ssm_parameter_paths" {
   type        = list(string)
   default     = []
 }
+
+variable "public_ecr_pull" {
+  description = "Let plans sign in to public ECR (e.g. to fetch Helm charts from public.ecr.aws without being throttled as an anonymous puller)."
+  type        = bool
+  default     = false
+}
