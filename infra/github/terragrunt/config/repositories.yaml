@@ -160,3 +160,15 @@ repositories:
     description: "Several data pipelines on Airflow in EKS: ingest from the data-simulator API, dbt models on Athena"
     topics: [airflow, dbt, athena, data-engineering, kubernetes]
     template: repo-template
+    # Infra applies from main run in infra-production (one environment, like the cluster),
+    # and wait for approval.
+    environments:
+      infra-production:
+        approval: true
+    # Must pass before merging. Only checks that run on every PR (no path filters).
+    required_checks:
+      - "formatting / formatting"
+      - "security / checkov / checkov"
+      - "security / trivy / trivy"
+      - "security / gitleaks / gitleaks"
+      - "security / actionlint / actionlint"
