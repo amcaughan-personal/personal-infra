@@ -169,6 +169,8 @@ repositories:
     # Must pass before merging. Only checks that run on every PR (no path filters).
     required_checks:
       - "formatting / formatting"
+      - "dags"
+      - "kubernetes / kubeconform"
       - "ingest / python"
       - "security / checkov / checkov"
       - "security / trivy / trivy"
