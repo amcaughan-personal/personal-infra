@@ -61,6 +61,12 @@ inputs = {
       actions   = ["s3:ListBucket", "s3:GetBucketLocation"]
       resources = ["arn:aws:s3:::${local.prefix}-*"]
     },
+    # dbt-athena reads the data catalog's metadata (which catalog, which tables) before queries.
+    {
+      sid       = "ReadDataCatalog"
+      actions   = ["athena:GetDataCatalog", "athena:ListTableMetadata"]
+      resources = [format(local.arn, "athena", "datacatalog/AwsDataCatalog")]
+    },
     {
       sid       = "QueryInOwnWorkgroups"
       actions   = ["athena:StartQueryExecution", "athena:StopQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults", "athena:GetWorkGroup"]
