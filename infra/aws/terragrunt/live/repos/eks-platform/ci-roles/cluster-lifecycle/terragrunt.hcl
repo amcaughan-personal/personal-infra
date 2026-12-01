@@ -100,6 +100,14 @@ inputs = {
       resources  = ["*"]
       conditions = [{ test = "ArnLike", variable = "ec2:LaunchTemplate", values = [format(local.arn, "ec2", "launch-template/*")] }]
     },
+    # cluster-down.sh terminates Karpenter's instances itself (it doesn't wait for Kubernetes)
+    # and deletes the volumes the EBS CSI driver left: only those tagged as this cluster's.
+    {
+      sid        = "RemoveTaggedInstancesAndVolumes"
+      actions    = ["ec2:TerminateInstances", "ec2:DeleteVolume"]
+      resources  = ["*"]
+      conditions = local.tagged_as_cluster
+    },
     # Network interfaces the VPC CNI left behind (scripts/cluster-down.sh).
     {
       sid        = "DeleteLeakedInterfaces"
