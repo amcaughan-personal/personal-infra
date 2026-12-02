@@ -178,8 +178,26 @@ repositories:
       - "security / actionlint / actionlint"
 
   self-hosted-ai:
-    description: "Open AI models (LLMs, text-to-speech) run on AWS GPU instances that exist only while a job runs, launched with SkyPilot"
-    topics: [skypilot, gpu, llm, vllm, text-to-speech, aws, spot-instances]
+    description: "A platform for AI agent tasks on any model: Bedrock, other APIs, or open models on GPUs that exist only while a task runs. On EKS"
+    topics: [ai-agents, llm, bedrock, vllm, strands-agents, kubernetes, gpu]
+    template: repo-template
+    # Infra applies from main run in infra-production (one environment, like the cluster),
+    # and wait for approval. Image builds push from main in `images`, without approval.
+    environments:
+      infra-production:
+        approval: true
+      images: {}
+    # Must pass before merging. Only checks that run on every PR (no path filters).
+    required_checks:
+      - "runner / python"
+      - "security / checkov / checkov"
+      - "security / trivy / trivy"
+      - "security / gitleaks / gitleaks"
+      - "security / actionlint / actionlint"
+
+  ai-workflows:
+    description: "AI agent workflows built on self-hosted-ai: each brings its tasks and owns its AWS resources. On EKS"
+    topics: [ai-agents, llm, workflows, kubernetes, aws]
     template: repo-template
     # Must pass before merging. Only checks that run on every PR (no path filters).
     required_checks:
