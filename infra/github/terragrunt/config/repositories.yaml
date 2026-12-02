@@ -181,3 +181,9 @@ repositories:
     description: "Open AI models (LLMs, text-to-speech) run on AWS GPU instances that exist only while a job runs, launched with SkyPilot"
     topics: [skypilot, gpu, llm, vllm, text-to-speech, aws, spot-instances]
     template: repo-template
+    # Must pass before merging. Only checks that run on every PR (no path filters).
+    required_checks:
+      - "security / checkov / checkov"
+      - "security / trivy / trivy"
+      - "security / gitleaks / gitleaks"
+      - "security / actionlint / actionlint"
