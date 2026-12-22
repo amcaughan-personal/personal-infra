@@ -79,13 +79,19 @@ inputs = {
     },
   ]
 
-  # The repo's roles: the GPU machine's (Session Manager, and reading its own buckets) and the one
-  # AWS's scheduler uses to delete that machine at its deadline.
+  # The repo's roles: its rented machines' (Session Manager, and its own buckets) and the one AWS's
+  # scheduler uses to delete those machines at their deadline.
   boundary_statements = [
     {
       sid       = "ReadOwnBuckets"
       actions   = ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation"]
       resources = ["arn:aws:s3:::${local.prefix}-*", "arn:aws:s3:::${local.prefix}-*/*"]
+    },
+    # For the machine that copies models into their bucket. It can't delete anything.
+    {
+      sid       = "WriteOwnBuckets"
+      actions   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+      resources = ["arn:aws:s3:::${local.prefix}-*/*"]
     },
     # What the Session Manager agent needs for a tunnel. None of these can be limited to a resource.
     {
