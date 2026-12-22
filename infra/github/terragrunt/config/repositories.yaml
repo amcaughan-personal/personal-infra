@@ -9,6 +9,7 @@ deploy_reviewers:
 repositories:
   lab:
     description: "Small one-off projects and experiments, mostly built with AI agents"
+    visibility: private
 
   data-simulator-api:
     visibility: public
