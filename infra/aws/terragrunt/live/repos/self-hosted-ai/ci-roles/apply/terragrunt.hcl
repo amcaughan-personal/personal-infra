@@ -16,6 +16,9 @@ locals {
   # Every self-hosted-ai resource is named self-hosted-ai-*.
   prefix = "self-hosted-ai"
   arn    = "arn:aws:%s:us-east-2:${get_aws_account_id()}:%s"
+
+  # EC2 names its resources by random ID, so they're told apart by this tag.
+  repo_tag = "amcaughan-personal/self-hosted-ai"
 }
 
 inputs = {
@@ -25,8 +28,9 @@ inputs = {
   # One environment, like the cluster it runs on. Applies wait for approval.
   github_environments = ["infra-production"]
 
-  # The platform's own resources: the runner's image registry, and (with self-hosted models)
-  # the bucket that caches model weights.
+  # The repo's own resources: the runner's image registry, a bucket for model weights, and what a
+  # rented GPU machine starts from (its launch template, security group and instance profile).
+  # Not the machine itself: this role can't start one, so CI can't spend money on GPUs.
   manage_statements = [
     {
       sid       = "ImageRegistries"
@@ -38,17 +42,69 @@ inputs = {
       actions   = ["s3:CreateBucket", "s3:PutBucketPolicy", "s3:PutBucketPublicAccessBlock", "s3:PutBucketTagging", "s3:PutEncryptionConfiguration", "s3:PutLifecycleConfiguration"]
       resources = ["arn:aws:s3:::${local.prefix}-*"]
     },
+    {
+      sid        = "CreateTaggedGpuMachineParts"
+      actions    = ["ec2:CreateSecurityGroup", "ec2:CreateLaunchTemplate"]
+      resources  = [format(local.arn, "ec2", "security-group/*"), format(local.arn, "ec2", "launch-template/*")]
+      conditions = [{ test = "StringEquals", variable = "aws:RequestTag/Repo", values = [local.repo_tag] }]
+    },
+    # CreateSecurityGroup also authorizes against the VPC, which carries no request tags. The
+    # default VPC, which it uses, has no tags at all.
+    {
+      sid       = "SecurityGroupsInAnyVpc"
+      actions   = ["ec2:CreateSecurityGroup"]
+      resources = [format(local.arn, "ec2", "vpc/*")]
+    },
+    {
+      sid        = "TagOnCreate"
+      actions    = ["ec2:CreateTags"]
+      resources  = [format(local.arn, "ec2", "security-group/*"), format(local.arn, "ec2", "launch-template/*")]
+      conditions = [{ test = "StringEquals", variable = "ec2:CreateAction", values = ["CreateSecurityGroup", "CreateLaunchTemplate"] }]
+    },
+    # No inbound rules: the machine is reached through Session Manager. Terraform revokes the
+    # allow-all outbound rule every new group comes with, then adds its own.
+    {
+      sid = "ChangeTaggedGpuMachineParts"
+      actions = [
+        "ec2:AuthorizeSecurityGroupEgress", "ec2:RevokeSecurityGroupEgress",
+        "ec2:CreateLaunchTemplateVersion", "ec2:ModifyLaunchTemplate",
+      ]
+      resources  = [format(local.arn, "ec2", "security-group/*"), format(local.arn, "ec2", "launch-template/*")]
+      conditions = [{ test = "StringEquals", variable = "aws:ResourceTag/Repo", values = [local.repo_tag] }]
+    },
+    {
+      sid       = "InstanceProfiles"
+      actions   = ["iam:CreateInstanceProfile", "iam:AddRoleToInstanceProfile", "iam:TagInstanceProfile", "iam:UntagInstanceProfile"]
+      resources = ["arn:aws:iam::${get_aws_account_id()}:instance-profile/${local.prefix}-*"]
+    },
   ]
 
-  # The platform creates no roles of its own: tasks run as their workflow's pod role. Should it
-  # ever need one, it may only read its own buckets.
+  # The repo's roles: the GPU machine's (Session Manager, and reading its own buckets) and the one
+  # AWS's scheduler uses to delete that machine at its deadline.
   boundary_statements = [
     {
       sid       = "ReadOwnBuckets"
       actions   = ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation"]
       resources = ["arn:aws:s3:::${local.prefix}-*", "arn:aws:s3:::${local.prefix}-*/*"]
     },
+    # What the Session Manager agent needs for a tunnel. None of these can be limited to a resource.
+    {
+      sid = "SessionManager"
+      actions = [
+        "ssm:UpdateInstanceInformation",
+        "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel",
+        "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel",
+      ]
+      resources = ["*"]
+    },
+    {
+      sid        = "DeleteOwnMachines"
+      actions    = ["ec2:TerminateInstances"]
+      resources  = [format(local.arn, "ec2", "instance/*")]
+      conditions = [{ test = "StringEquals", variable = "aws:ResourceTag/Repo", values = [local.repo_tag] }]
+    },
   ]
 
-  pass_role_services = []
+  # Putting a role in an instance profile passes it to EC2.
+  pass_role_services = ["ec2.amazonaws.com"]
 }
