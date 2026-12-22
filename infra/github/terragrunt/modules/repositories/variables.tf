@@ -2,6 +2,9 @@ variable "repositories" {
   description = "Managed repositories, from config/repositories.yaml."
 
   type = map(object({
+    # "private" or "public". On GitHub's Free plan a private repo gets no Protected Main,
+    # secret scanning or push protection, and can't use the settings rejected below.
+    visibility      = optional(string, "private")
     protected_main  = optional(bool, true)       # PRs required on main (the Protected Main ruleset)
     required_checks = optional(list(string), []) # must pass before merging to main
     # Versioned with automatic tags: every merge to main is tagged v<major>.<minor>.<patch>
@@ -35,6 +38,20 @@ variable "repositories" {
     secret_scanning_push_protection = optional(bool, true)
   }))
 
+  validation {
+    condition     = alltrue([for repo in var.repositories : contains(["public", "private"], repo.visibility)])
+    error_message = "visibility must be \"public\" or \"private\"."
+  }
+
+  # Fail here rather than halfway through an apply, or by silently dropping a protection.
+  validation {
+    condition = alltrue([
+      for repo in var.repositories :
+      !repo.pages && !repo.releases && length(repo.required_checks) == 0 && length(repo.environments) == 0
+      if repo.visibility == "private"
+    ])
+    error_message = "Private repos can't set pages, releases, required_checks or environments: GitHub's Free plan only supports them on public repos."
+  }
 }
 
 variable "deploy_reviewers" {

@@ -41,8 +41,11 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
   - squash or rebase merges only; branches deleted after merging
   - issues on; wiki and projects off (docs live in each repo)
   - vulnerability alerts, secret scanning and push protection on (free for public repos)
+  - private, unless `visibility: public`. GitHub's Free plan gives private repos no
+    rulesets, secret scanning or push protection, so they go without, and `pages`,
+    `releases`, `required_checks` and `environments` are rejected
   - description, homepage and topics per repo; GitHub Pages left to each repo's workflow
-- **Protected Main** (on unless `protected_main: false`)
+- **Protected Main** (public repos, on unless `protected_main: false`)
   - every change goes through a PR (no approval needed in a solo org); threads resolved
   - the repo's `required_checks` must pass, reported by GitHub Actions
   - linear history; no force pushes or branch deletion
@@ -68,11 +71,12 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
      my-project:
        description: "What it is"
        template: repo-template
+       visibility: public # leave out for a private repo
    ```
 
-2. Plan and apply `live/repositories`. The repo is created with the standard settings and
-   Protected Main, and its first commit has the shared security scan.
-3. Add `required_checks` once its workflows have run on a PR (the template's three scans:
+2. Plan and apply `live/repositories`. The repo is created with the standard settings (and
+   Protected Main if public), and its first commit has the shared security scan.
+3. If it's public, add `required_checks` once its workflows have run on a PR (the template's three scans:
    `security / trivy / trivy`, `security / gitleaks / gitleaks`, `security / actionlint / actionlint`).
 
 Without `template`, the repo starts with an empty README so `main` exists.
