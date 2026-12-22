@@ -18,7 +18,7 @@ remote_state {
   backend = "s3"
 
   config = {
-    bucket       = "amcaughan-tf-state-us-east-2"
+    bucket = "amcaughan-tf-state-us-east-2"
     # The repo's old spelling, kept to avoid migrating state.
     key          = "personal_infra/github/${path_relative_to_include()}/terraform.tfstate"
     region       = local.aws_region
