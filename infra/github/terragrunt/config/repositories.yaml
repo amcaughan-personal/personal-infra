@@ -135,6 +135,7 @@ repositories:
     description: "Starting point for new repos: security scans, secret-scanning hook, README skeleton"
     is_template: true
     required_checks:
+      - "security / checkov / checkov"
       - "security / trivy / trivy"
       - "security / gitleaks / gitleaks"
       - "security / actionlint / actionlint"
@@ -151,7 +152,7 @@ repositories:
 
   eks-platform:
     visibility: public
-    description: "A shared EKS cluster, brought up on demand: Karpenter, Argo CD, Airflow and monitoring, all from git"
+    description: "A shared EKS cluster, brought up on demand: Karpenter, Argo CD, Postgres and monitoring, all from git"
     topics: [kubernetes, eks, karpenter, argo-cd, gitops, terraform, terragrunt]
     template: repo-template
     # The cluster-lifecycle role trusts cluster-up.yml in cluster-up and cluster-down.yml in
@@ -185,6 +186,7 @@ repositories:
     required_checks:
       - "formatting / formatting"
       - "dags"
+      - "dbt"
       - "kubernetes / kubeconform"
       - "ingest / python"
       - "security / checkov / checkov"

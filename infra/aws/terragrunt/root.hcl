@@ -14,7 +14,8 @@ locals {
   aws_profile = "default"
 
   # On every taggable resource, so anything in the console points back to the code
-  # that manages it: the repo, and the Terragrunt stack within it.
+  # that manages it: the repo, and the Terragrunt stack within it. The repo's name is
+  # its old spelling, kept because changing it would retag every resource for no benefit.
   common_tags = {
     Repo      = "amcaughan-personal/personal_infra"
     Stack     = path_relative_to_include() # e.g. live/security/cloudtrail

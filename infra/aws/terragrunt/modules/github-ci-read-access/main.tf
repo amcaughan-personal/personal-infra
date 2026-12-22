@@ -2,8 +2,9 @@
 # its plan and apply roles get exactly this: every resource's configuration (ReadOnlyAccess,
 # attached by the role module) but not data contents, except the repo's own Terraform state
 # and SSM parameters, the shared parameters in var.shared_ssm_parameter_paths, and AWS's
-# public parameters (/aws/service/*, e.g. the latest EKS node AMI's version). Secrets
-# stay out of reach: they are set by hand and never held in the repo's state.
+# public parameters (/aws/service/*, e.g. the latest EKS node AMI's version). Secrets set by
+# hand stay out of reach. One Terraform generates for a Lambda function doesn't: it's in
+# that repo's state and the function's environment variables, which count as configuration.
 
 data "aws_partition" "current" {}
 data "aws_region" "current" {}
