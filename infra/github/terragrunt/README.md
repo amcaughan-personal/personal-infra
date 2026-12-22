@@ -76,7 +76,8 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
 
 2. Plan and apply `live/repositories`. The repo is created with the standard settings (and
    Protected Main if public), and its first commit has the shared security scan.
-3. If it's public, add `required_checks` once its workflows have run on a PR (the template's three scans:
-   `security / trivy / trivy`, `security / gitleaks / gitleaks`, `security / actionlint / actionlint`).
+3. If it's public, add `required_checks` once its workflows have run on a PR (the template's four scans:
+   `security / checkov / checkov`, `security / trivy / trivy`, `security / gitleaks / gitleaks`,
+   `security / actionlint / actionlint`). Do the same when a repo gains a workflow that runs on every PR.
 
 Without `template`, the repo starts with an empty README so `main` exists.

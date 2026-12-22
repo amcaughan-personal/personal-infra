@@ -32,7 +32,7 @@ What’s intentionally not in here
 
 Usage
 
-This repo is applied manually via Terragrunt. CI is limited to static analysis and security scanning.
+This repo is applied manually via Terragrunt. CI is limited to static analysis and security scanning, with no scheduled drift check here; `terragrunt run --all plan` shows any drift.
 
 Work inside the dev container: in VS Code, *Reopen in Container* (`.devcontainer/`). It's the org's base image ([dev-environment](https://github.com/amcaughan-personal/dev-environment): Ubuntu, AWS CLI, [mise](https://mise.jdx.dev)) plus the Terraform and Terragrunt versions from `.tool-versions`, with `~/.aws` mounted. Without VS Code:
 
@@ -72,7 +72,7 @@ A stack whose plan would destroy or replace anything stops the apply; those chan
 
 | Role | Who can assume it | What it can do |
 |---|---|---|
-| `github-ci-plan-<repo>` | the repo's pull requests, and jobs on `main` outside any environment (the drift check) | read every resource's configuration and the repo's own state; no data contents or secrets |
+| `github-ci-plan-<repo>` | the repo's pull requests, and jobs on `main` outside any environment (the drift check) | read every resource's configuration (including Lambda environment variables) and the repo's own state; no data contents or hand-set secrets |
 | `github-ci-apply-<repo>` | jobs in the repo's `infra-*` environments (`infra-dev` and `infra-production`; only `infra-production` for a repo with one environment), which allow only `main` | create and change the repo's own resources, never delete; create IAM roles only with the repo's permissions boundary |
 | `github-ci-<purpose>-<repo>-<env>` | jobs in one GitHub environment of the repo, e.g. `production` for deploys | one job's permissions, e.g. deploy and invoke one Lambda function, or query the dashboard's tables |
 
@@ -90,7 +90,7 @@ Roles that EKS pods use (Pod Identity) follow one convention across three repos,
 
 Since each apply role can create roles only under its own repo's prefix, a repo can't make a `*-pod-*` role for another tenant, and its boundary still caps what its pods can do.
 
-Roles that GitHub deploys assume live here too once a repo's infra is CI-applied, since CI must not be able to change who can assume what. `github-ci-lambda-deploy-role` (stacks `<repo>/deploy-<environment>`) may update one Lambda function's code and invoke it, only from that GitHub environment; it publishes the environment's `DEPLOY_ROLE_ARN` and `FUNCTION_NAME`. `github-ci-environment-role` is the general form: a role one GitHub environment's jobs assume for one job (`purpose`), with the permissions listed in its stack, publishing its ARN and any values the workflow reads (data-simulator-analytics' deploy and dashboard roles).
+Roles that GitHub deploys assume live here too once a repo's infra is CI-applied, since CI must not be able to change who can assume what. `github-ci-lambda-deploy-role` (stacks `<repo>/ci-roles/deploy-<environment>`) may update one Lambda function's code and invoke it, only from that GitHub environment; it publishes the environment's `DEPLOY_ROLE_ARN` and `FUNCTION_NAME`. `github-ci-environment-role` is the general form: a role one GitHub environment's jobs assume for one job (`purpose`), with the permissions listed in its stack, publishing its ARN and any values the workflow reads (data-simulator-analytics' deploy and dashboard roles).
 
 Role ARNs are published to SSM at `/github/<repo>/PLAN_ROLE_ARN` and `APPLY_ROLE_ARN`, and the GitHub stack turns each into that repo's Actions secret of the same name. Any published value that contains the AWS account ID (role ARNs, ECR URLs) becomes a secret rather than a variable, so GitHub masks it in public workflow logs.
 

@@ -64,7 +64,9 @@ resource "aws_cloudwatch_log_metric_filter" "iam_changes" {
     ($.eventName = "PutUserPolicy") || ($.eventName = "PutRolePolicy") ||
     ($.eventName = "AttachUserPolicy") || ($.eventName = "AttachRolePolicy") ||
     ($.eventName = "DetachUserPolicy") || ($.eventName = "DetachRolePolicy") ||
-    ($.eventName = "UpdateAssumeRolePolicy")
+    ($.eventName = "UpdateAssumeRolePolicy") ||
+    ($.eventName = "CreatePolicyVersion") || ($.eventName = "SetDefaultPolicyVersion") ||
+    ($.eventName = "PutRolePermissionsBoundary") || ($.eventName = "DeleteRolePermissionsBoundary")
 ) }
 EOT
 
