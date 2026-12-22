@@ -5,8 +5,14 @@ deploy_reviewers:
 # Each repo gets the org's standard settings and Protected Main (see modules/repositories);
 # set only what differs. A new entry creates the repo. To start from the template, add
 # `template: repo-template`; add required_checks once its workflows have run on a PR.
+# Repos are private unless they set `visibility: public`.
 repositories:
+  lab:
+    description: "Small one-off projects and experiments, mostly built with AI agents"
+    visibility: private
+
   data-simulator-api:
+    visibility: public
     description: "Synthetic data API: describe your columns and distributions, get realistic rows or an endless stream. FastAPI on Lambda, CloudFront, canary deploys"
     homepage_url: "https://amcaughan-personal.github.io/data-simulator-api/"
     topics: [synthetic-data, fastapi, aws-lambda, cloudfront, terraform, terragrunt]
@@ -31,6 +37,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   data-simulator-elt:
+    visibility: public
     description: "Hourly ingest of the data-simulator API's payments feed into S3, queryable in Athena"
     topics: [data-engineering, elt, aws-lambda, s3, athena, glue, terragrunt]
     # Code deploys from main only, dev first. Each environment's AWS deploy role
@@ -55,6 +62,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   personal-infra:
+    visibility: public
     description: "AWS account baseline (security alerts, cost guardrails, CI roles) and this GitHub org's settings, as Terraform"
     topics: [terraform, terragrunt, aws, github-actions, oidc]
     # Must pass before merging. Only checks that run on every PR (no path filters).
@@ -67,6 +75,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   shared-workflows:
+    visibility: public
     # Every merge is tagged (v1.2.3) so other repos' Dependabot can bump their pins.
     releases: true
     description: "Reusable GitHub Actions workflows: Terragrunt plan and apply, Python checks, security scans"
@@ -81,6 +90,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   data-simulator-analytics:
+    visibility: public
     description: "dbt models (bronze, silver, gold) on Athena over the ELT's payments data, with a daily dashboard"
     topics: [dbt, athena, analytics-engineering, data-engineering, vega-lite]
     homepage_url: "https://amcaughan-personal.github.io/data-simulator-analytics/"
@@ -108,6 +118,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   dev-environment:
+    visibility: public
     description: "My development environment: dotfiles (prompt, aliases, vim) and the dev container base image"
     topics: [devcontainer, dotfiles, docker]
     template: repo-template
@@ -120,14 +131,17 @@ repositories:
       - "security / actionlint / actionlint"
 
   repo-template:
+    visibility: public
     description: "Starting point for new repos: security scans, secret-scanning hook, README skeleton"
     is_template: true
     required_checks:
+      - "security / checkov / checkov"
       - "security / trivy / trivy"
       - "security / gitleaks / gitleaks"
       - "security / actionlint / actionlint"
 
   .github:
+    visibility: public
     description: "The organization's profile page (profile/README.md)"
     template: repo-template
     required_checks:
@@ -137,7 +151,8 @@ repositories:
       - "security / actionlint / actionlint"
 
   eks-platform:
-    description: "A shared EKS cluster, brought up on demand: Karpenter, Argo CD, Airflow and monitoring, all from git"
+    visibility: public
+    description: "A shared EKS cluster, brought up on demand: Karpenter, Argo CD, Postgres and monitoring, all from git"
     topics: [kubernetes, eks, karpenter, argo-cd, gitops, terraform, terragrunt]
     template: repo-template
     # The cluster-lifecycle role trusts cluster-up.yml in cluster-up and cluster-down.yml in
@@ -157,6 +172,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   data-pipelines:
+    visibility: public
     description: "Several data pipelines on Airflow in EKS: ingest from the data-simulator API, dbt models on Athena"
     topics: [airflow, dbt, athena, data-engineering, kubernetes]
     template: repo-template
@@ -170,6 +186,7 @@ repositories:
     required_checks:
       - "formatting / formatting"
       - "dags"
+      - "dbt"
       - "kubernetes / kubeconform"
       - "ingest / python"
       - "security / checkov / checkov"
@@ -178,6 +195,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   self-hosted-ai:
+    visibility: public
     description: "A platform for AI agent tasks on any model: Bedrock, other APIs, or open models on GPUs that exist only while a task runs. On EKS"
     topics: [ai-agents, llm, bedrock, vllm, strands-agents, kubernetes, gpu]
     template: repo-template
@@ -196,6 +214,7 @@ repositories:
       - "security / actionlint / actionlint"
 
   ai-workflows:
+    visibility: public
     description: "AI agent workflows built on self-hosted-ai: each brings its tasks and owns its AWS resources. On EKS"
     topics: [ai-agents, llm, workflows, kubernetes, aws]
     template: repo-template
