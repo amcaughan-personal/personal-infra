@@ -6,7 +6,8 @@ locals {
   # Repository admins (role id 5) can bypass main's protection, but only through a PR.
   admin_role_id = 5
 
-  protected_main = { for name, repo in var.repositories : name => repo if repo.protected_main }
+  # GitHub's Free plan has no rulesets for private repos, so they go without Protected Main.
+  protected_main = { for name, repo in var.repositories : name => repo if repo.protected_main && repo.visibility == "public" }
   releases       = { for name, repo in var.repositories : name => repo if repo.releases }
 
   # A merged PR with one of these labels bumps that part of the version; otherwise patch.
@@ -34,7 +35,7 @@ locals {
 # --------------------------------------------------------------------------------------
 
 resource "github_repository" "this" {
-  #checkov:skip=CKV_GIT_1:Public on purpose: these repos are a public portfolio
+  #checkov:skip=CKV_GIT_1:Private by default; the ones set to public are a portfolio, public on purpose
   #checkov:skip=CKV2_GIT_1:Main is protected by the Protected Main ruleset below; Checkov only recognises classic branch protection
   for_each = var.repositories
 
@@ -42,7 +43,7 @@ resource "github_repository" "this" {
   description  = each.value.description
   homepage_url = each.value.homepage_url
   topics       = each.value.topics
-  visibility   = "public"
+  visibility   = each.value.visibility
   is_template  = each.value.is_template
 
   auto_init = each.value.template == null
@@ -69,12 +70,16 @@ resource "github_repository" "this" {
   squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
   squash_merge_commit_message = "COMMIT_MESSAGES"
 
-  security_and_analysis {
-    secret_scanning {
-      status = each.value.secret_scanning ? "enabled" : "disabled"
-    }
-    secret_scanning_push_protection {
-      status = each.value.secret_scanning_push_protection ? "enabled" : "disabled"
+  # Free for public repos; private ones would need a paid plan.
+  dynamic "security_and_analysis" {
+    for_each = each.value.visibility == "public" ? [1] : []
+    content {
+      secret_scanning {
+        status = each.value.secret_scanning ? "enabled" : "disabled"
+      }
+      secret_scanning_push_protection {
+        status = each.value.secret_scanning_push_protection ? "enabled" : "disabled"
+      }
     }
   }
 
