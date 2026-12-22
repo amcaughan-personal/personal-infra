@@ -3,8 +3,9 @@ deploy_reviewers:
   - amcaughan
 
 # Each repo gets the org's standard settings and Protected Main (see modules/repositories);
-# set only what differs. A new entry creates the repo. To start from the template, add
-# `template: repo-template`; add required_checks once its workflows have run on a PR.
+# set only what differs. A new entry creates the repo. To start from a template, add
+# `template: repo-template` (the basics) or `template: repo-template-infra` (Terraform and
+# AWS); add required_checks once its workflows have run on a PR.
 # Repos are private unless they set `visibility: public`.
 repositories:
   lab:
@@ -130,9 +131,15 @@ repositories:
       - "security / gitleaks / gitleaks"
       - "security / actionlint / actionlint"
 
+  repo-template-infra:
+    visibility: public
+    description: "Starting point for repos with infrastructure code: repo-template plus a dev container, pinned tools and Checkov"
+    template: repo-template
+    is_template: true
+
   repo-template:
     visibility: public
-    description: "Starting point for new repos: security scans, secret-scanning hook, README skeleton"
+    description: "Starting point for new repos: security scans, secret-scanning hook, README and agent instructions"
     is_template: true
     required_checks:
       - "security / trivy / trivy"

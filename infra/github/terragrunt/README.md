@@ -74,6 +74,10 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
        visibility: public # leave out for a private repo
    ```
 
+   Use `repo-template-infra` instead for a repo with Terraform or AWS access: it adds the
+   dev container, `.tool-versions` and the Checkov scan. (GitHub copies a template repo
+   whole, so each kind of template is its own repo.)
+
 2. Plan and apply `live/repositories`. The repo is created with the standard settings (and
    Protected Main if public), and its first commit has the shared security scan.
 3. If it's public, add `required_checks` once its workflows have run on a PR (the template's three scans:
