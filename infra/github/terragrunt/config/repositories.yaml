@@ -11,6 +11,11 @@ repositories:
     description: "Small one-off projects and experiments, mostly built with AI agents"
     visibility: private
 
+  home-devices:
+    description: "Controls devices at home over the local network"
+    visibility: private
+    template: repo-template
+
   data-simulator-api:
     visibility: public
     description: "Synthetic data API: describe your columns and distributions, get realistic rows or an endless stream. FastAPI on Lambda, CloudFront, canary deploys"
