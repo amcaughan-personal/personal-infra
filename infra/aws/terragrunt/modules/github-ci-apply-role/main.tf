@@ -1,4 +1,5 @@
-# An apply role for one repo, used by Terragrunt applies from its main branch. It reads what
+# An apply role for one repo, or for one of its environments (var.environment) when it has
+# several, used by Terragrunt applies from its main branch. It reads what
 # the plan role reads (the github-ci-read-access module), writes the repo's Terraform state,
 # and may create and change, but never delete, the resources named in var.manage_statements.
 # Destroys and anything outside those stay local applies.
@@ -18,6 +19,10 @@ locals {
   provider_host = trimprefix(var.provider_url, "https://")
   state_bucket  = "arn:${local.partition}:s3:::${var.state_bucket}"
   prefix        = coalesce(var.resource_prefix, var.repo)
+
+  # Production's role, and the only role of a repo with one environment, has no suffix.
+  name          = var.environment == null ? var.repo : "${var.repo}-${var.environment}"
+  arn_parameter = var.environment == null ? "APPLY_ROLE_ARN" : "APPLY_ROLE_ARN_${upper(var.environment)}"
   own_roles     = "arn:${local.partition}:iam::${local.account_id}:role/${local.prefix}-*"
   ci_identity = [
     "arn:${local.partition}:iam::${local.account_id}:role/github-ci-*",
@@ -58,8 +63,8 @@ data "aws_iam_policy_document" "boundary" {
 }
 
 resource "aws_iam_policy" "boundary" {
-  name        = "github-ci-boundary-${var.repo}"
-  description = "The most any IAM role created by ${var.repo}'s CI applies may do"
+  name        = "github-ci-boundary-${local.name}"
+  description = "The most any IAM role created by ${local.name}'s CI applies may do"
   policy      = data.aws_iam_policy_document.boundary.json
 }
 
@@ -92,8 +97,8 @@ data "aws_iam_policy_document" "apply_assume" {
 }
 
 resource "aws_iam_role" "apply" {
-  name                 = "github-ci-apply-${var.repo}"
-  description          = "Terragrunt applies from ${var.repo}'s main branch"
+  name                 = "github-ci-apply-${local.name}"
+  description          = "Terragrunt applies from ${var.repo}'s main branch${var.environment == null ? "" : ", ${var.environment} only"}"
   assume_role_policy   = data.aws_iam_policy_document.apply_assume.json
   max_session_duration = 3600
 }
@@ -128,16 +133,23 @@ data "aws_iam_policy_document" "apply_state" {
     }
   }
 
+  # All of the repo's state, since an apply can also preview the next environment's plan.
   statement {
-    sid       = "ReadAndWriteOwnState"
-    actions   = ["s3:GetObject", "s3:PutObject"]
+    sid       = "ReadOwnState"
+    actions   = ["s3:GetObject"]
     resources = ["${local.state_bucket}/${var.repo}/*"]
+  }
+
+  statement {
+    sid       = "WriteOwnState"
+    actions   = ["s3:PutObject"]
+    resources = [for prefix in var.state_write_prefixes : "${local.state_bucket}/${var.repo}/${prefix}*"]
   }
 
   statement {
     sid       = "UnlockOwnState"
     actions   = ["s3:DeleteObject"]
-    resources = ["${local.state_bucket}/${var.repo}/*.tflock"]
+    resources = [for prefix in var.state_write_prefixes : "${local.state_bucket}/${var.repo}/${prefix}*.tflock"]
   }
 }
 
@@ -264,12 +276,12 @@ resource "aws_iam_role_policy" "apply_guardrails" {
   policy = data.aws_iam_policy_document.apply_guardrails.json
 }
 
-# personal-infra's GitHub stack turns this into the repo's APPLY_ROLE_ARN Actions secret
+# personal-infra's GitHub stack turns this into the repo's Actions secret of the same name
 # (a secret because it contains the account ID, so GitHub masks it in public logs).
 resource "aws_ssm_parameter" "apply_role_arn" {
   #checkov:skip=CKV2_AWS_34:Not a secret: a role ARN, kept out of public logs by GitHub's secret masking
-  name        = "/github/${var.repo}/APPLY_ROLE_ARN"
-  description = "Terragrunt apply role for ${var.repo}'s main branch"
+  name        = "/github/${var.repo}/${local.arn_parameter}"
+  description = "Terragrunt apply role for ${var.repo}'s main branch${var.environment == null ? "" : ", ${var.environment} only"}"
   type        = "String"
   value       = aws_iam_role.apply.arn
 }
