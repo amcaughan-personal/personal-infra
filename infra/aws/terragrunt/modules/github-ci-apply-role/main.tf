@@ -6,7 +6,8 @@
 # IAM roles are the way out of any such limit, so the repo's own roles are handled
 # separately: it may create and change roles named <prefix>-* only with this repo's
 # permissions boundary attached, which caps what those roles can do at var.boundary_statements.
-# It can't touch the boundary itself, or any github-ci-* role or policy.
+# It can't touch the boundary itself, or any github-ci-* role or policy, and it can't assume
+# another role: the repo's roles may read and delete data, which this one may not.
 
 data "aws_partition" "current" {}
 data "aws_caller_identity" "current" {}
@@ -182,14 +183,14 @@ data "aws_iam_policy_document" "apply_resources" {
     }
   }
 
-  # These actions don't support the boundary condition. They can't grant permissions, and
-  # every <prefix>-* role carries the boundary, so its permissions stay capped.
+  # These actions don't support the boundary condition, but can't grant permissions. Changing
+  # who can assume an existing role (iam:UpdateAssumeRolePolicy) isn't among them: that stays
+  # a local apply.
   statement {
     sid = "ChangeOwnRoles"
     actions = [
       "iam:UpdateRole",
       "iam:UpdateRoleDescription",
-      "iam:UpdateAssumeRolePolicy",
       "iam:TagRole",
       "iam:UntagRole",
     ]
@@ -244,6 +245,15 @@ data "aws_iam_policy_document" "apply_guardrails" {
     sid       = "DenyBoundaryRemoval"
     effect    = "Deny"
     actions   = ["iam:DeleteRolePermissionsBoundary"]
+    resources = ["*"]
+  }
+
+  # A role in the same account can be assumed by whoever its trust policy names, with no
+  # permission of their own, and CI writes the trust policy of the roles it creates.
+  statement {
+    sid       = "DenyAssumingRoles"
+    effect    = "Deny"
+    actions   = ["sts:AssumeRole"]
     resources = ["*"]
   }
 }
