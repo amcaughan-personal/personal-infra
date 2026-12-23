@@ -213,6 +213,7 @@ repositories:
     # Must pass before merging. Only checks that run on every PR (no path filters).
     required_checks:
       - "runner / python"
+      - "connect / python"
       - "security / checkov / checkov"
       - "security / trivy / trivy"
       - "security / gitleaks / gitleaks"
