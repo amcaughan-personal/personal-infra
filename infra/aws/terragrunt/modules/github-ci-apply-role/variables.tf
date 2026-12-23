@@ -8,6 +8,12 @@ variable "oidc_subject_prefix" {
   type        = string
 }
 
+variable "environment" {
+  description = "For a repo with several environments, the one this role applies, e.g. staging: it suffixes the role's, boundary's and published ARN's names. Leave null for production, or for a repo's only role."
+  type        = string
+  default     = null
+}
+
 variable "github_environments" {
   description = "GitHub environments whose jobs may assume the role. Each should allow only the main branch."
   type        = list(string)
@@ -25,6 +31,12 @@ variable "provider_url" {
 variable "state_bucket" {
   description = "Terraform state bucket. The repo's state lives under the <repo>/ prefix."
   type        = string
+}
+
+variable "state_write_prefixes" {
+  description = "Parts of the repo's state the role may write, e.g. [\"live/staging/\"]. Default: all of it."
+  type        = list(string)
+  default     = [""]
 }
 
 variable "shared_ssm_parameter_paths" {
