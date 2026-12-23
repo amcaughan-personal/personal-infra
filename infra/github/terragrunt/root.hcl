@@ -30,7 +30,7 @@ remote_state {
 # The GitHub provider authenticates as the org's GitHub App (amcaughan-personal-terraform:
 # repository administration, environments, issues and variables), which issues short-lived
 # tokens. Its App and installation IDs aren't secret; its private key is kept in SSM and
-# stored by hand (see live/identity/github-app-private-key in the AWS tree). Everything is
+# stored by hand (see Authentication in the README beside this file). Everything is
 # passed to Terraform as environment variables, so the key never lands in generated files,
 # state or output.
 terraform {
