@@ -3,7 +3,7 @@
 # Many alerts aren't worth the cost / complexity
 
 skip-check:
-  - CKV2_AWS_3 # Multi-region Guard Duty
+  - CKV2_AWS_3 # Multi-region Guard Duty: it's on in every region, but Checkov only recognises an organization's
   - CKV_AWS_35 # KMS CMK
   - CKV_AWS_158 # Cloudwatch KMS
   - CKV_AWS_338 # > 1 year cloudwatch logs

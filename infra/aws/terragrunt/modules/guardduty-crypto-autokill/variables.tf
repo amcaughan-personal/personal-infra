@@ -12,6 +12,11 @@ variable "stop_instances" {
   default = true
 }
 
+variable "terminate_repo_tags" {
+  description = "Repo tags of instances that may be terminated when they can't be stopped (spot instances)."
+  type        = list(string)
+}
+
 variable "finding_type_prefixes" {
   type    = list(string)
   default = ["CryptoCurrency:EC2/"]
