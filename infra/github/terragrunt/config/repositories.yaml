@@ -201,7 +201,7 @@ repositories:
 
   self-hosted-ai:
     visibility: public
-    description: "A platform for AI agent tasks on any model: Bedrock, other APIs, or open models on GPUs that exist only while a task runs. On EKS"
+    description: "Any AI agent on any model, switched with one flag: Bedrock, other APIs, a laptop, or open models on a rented GPU"
     topics: [ai-agents, llm, bedrock, vllm, strands-agents, kubernetes, gpu]
     template: repo-template
     # Infra applies from main run in infra-production (one environment, like the cluster),
