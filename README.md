@@ -16,7 +16,7 @@ This is just for me personally to manage my AWS account.
 
 What’s in here
 
-- CloudTrail with targeted CloudWatch alarms (root login, IAM changes, trail tampering)
+- CloudTrail, with an email saying who did what for rare, risky events in any region: root activity, new ways to sign in, wider access, monitoring turned off (`live/security/security-alerts.hcl` lists them)
 - GuardDuty with optional automated response for EC2 cryptomining
 - Account-wide S3 public access block
 - Cost controls (Budgets, Cost Anomaly Detection)
