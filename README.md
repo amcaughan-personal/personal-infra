@@ -17,7 +17,7 @@ This is just for me personally to manage my AWS account.
 What’s in here
 
 - CloudTrail, with an email saying who did what for rare, risky events in any region: root activity, new ways to sign in, wider access, monitoring turned off (`live/security/security-alerts.hcl` lists them)
-- GuardDuty with optional automated response for EC2 cryptomining
+- GuardDuty in every region, with an automated response to EC2 cryptomining: it stops the instance, or terminates a spot node of the cluster
 - Account-wide S3 public access block
 - Cost controls (Budgets, Cost Anomaly Detection)
 - Secure S3 patterns for logs and state

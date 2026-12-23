@@ -43,8 +43,8 @@ locals {
   # CloudWatch log group ARN pattern for this function
   lambda_log_group_arn = "arn:${data.aws_partition.current.partition}:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${var.function_name}:*"
 
-  # EC2 instance ARN pattern, scoped to this account+region
-  instance_arn_pattern = "arn:${data.aws_partition.current.partition}:ec2:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:instance/*"
+  # Instances in any region of this account: findings are forwarded here from all of them
+  instance_arn_pattern = "arn:${data.aws_partition.current.partition}:ec2:*:${data.aws_caller_identity.current.account_id}:instance/*"
 }
 
 data "aws_iam_policy_document" "lambda_policy" {
@@ -55,6 +55,20 @@ data "aws_iam_policy_document" "lambda_policy" {
       "ec2:StopInstances"
     ]
     resources = [local.instance_arn_pattern]
+  }
+
+  # Terminating loses the disk, so only instances made to be replaced.
+  statement {
+    sid       = "TerminateReplaceableInstances"
+    effect    = "Allow"
+    actions   = ["ec2:TerminateInstances"]
+    resources = [local.instance_arn_pattern]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Repo"
+      values   = var.terminate_repo_tags
+    }
   }
 
   statement {

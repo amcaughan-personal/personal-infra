@@ -20,6 +20,9 @@ inputs = {
   function_name  = "guardduty-crypto-autokill"
   stop_instances = true
 
+  # The cluster's spot nodes: Kubernetes replaces them, and nothing on their disks matters.
+  terminate_repo_tags = ["amcaughan-personal/eks-platform"]
+
   finding_type_prefixes = [
     "CryptoCurrency:EC2/"
   ]

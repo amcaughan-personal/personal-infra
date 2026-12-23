@@ -1,8 +1,8 @@
 import json
 import os
 import boto3
+from botocore.exceptions import ClientError
 
-ec2 = boto3.client("ec2")
 sns = boto3.client("sns")
 
 SNS_TOPIC_ARN = os.environ["SNS_TOPIC_ARN"]
@@ -20,6 +20,25 @@ def _extract_instance_id(event: dict) -> str | None:
         )
     except Exception:
         return None
+
+
+def _stop(ec2, instance_id: str) -> str:
+    """
+    Stops the instance, which keeps its disk to look into. EC2 won't stop most spot instances
+    (Karpenter's nodes, for one), so those are terminated.
+    """
+    try:
+        ec2.stop_instances(InstanceIds=[instance_id])
+        return "stopped"
+    except ClientError as e:
+        if e.response["Error"]["Code"] != "UnsupportedOperation":
+            raise
+
+    reservations = ec2.describe_instances(InstanceIds=[instance_id])["Reservations"]
+    if reservations[0]["Instances"][0].get("InstanceLifecycle") != "spot":
+        raise RuntimeError("EC2 can't stop it, and it isn't a spot instance")
+    ec2.terminate_instances(InstanceIds=[instance_id])
+    return "terminated"
 
 
 def _publish(subject: str, message: str) -> None:
@@ -45,15 +64,16 @@ def handler(event, context):
         )
         return {"ok": False, "reason": "no_instance_id"}
 
-    action_taken = "none"
-    stop_result = None
+    outcome = "left running (stopping is off)"
+    error = None
 
     if STOP_INSTANCES:
         try:
-            stop_result = ec2.stop_instances(InstanceIds=[instance_id])
-            action_taken = "stop_instances"
+            # The finding's region, which may not be this function's.
+            outcome = _stop(boto3.client("ec2", region_name=event["region"]), instance_id)
         except Exception as e:
-            action_taken = f"stop_failed: {e!r}"
+            outcome = "STILL RUNNING, stopping it failed"
+            error = repr(e)
 
     msg = {
         "summary": "GuardDuty cryptomining response",
@@ -63,13 +83,13 @@ def handler(event, context):
         "finding_type": finding_type,
         "severity": severity,
         "instance_id": instance_id,
-        "action_taken": action_taken,
-        "stop_result": stop_result,
+        "outcome": outcome,
+        "error": error,
     }
 
     _publish(
-        subject="GuardDuty crypto auto-kill triggered",
+        subject=f"Cryptomining on {instance_id}: {outcome}",
         message=json.dumps(msg, indent=2)[:20000],
     )
 
-    return {"ok": True, **msg}
+    return {"ok": error is None, **msg}
