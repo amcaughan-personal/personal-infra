@@ -19,9 +19,10 @@ credentials come from SSM.
 - **The GitHub App** `amcaughan-personal-terraform` is installed on the org (all
   repositories) with Administration, Environments, Issues (for labels) and Variables read and
   write. It issues hour-long tokens, never expires as a whole, and isn't tied to a person.
-- **Its private key** lives in the SecureString `/personal-infra/github-app-private-key`
-  (created empty by `infra/aws/terragrunt/live/identity/github-app-private-key`; the value is
-  set by hand). Its App and installation IDs are in `root.hcl`.
+- **Its private key** lives in the SecureString `/personal-infra/github-app-private-key`,
+  made by hand with the command below. Terraform doesn't manage it, because that would copy the
+  key into state: `ignore_changes` leaves the value alone, but each apply still reads it. Its
+  App and installation IDs are in `root.hcl`.
 - `root.hcl` reads the key at run time and passes it to Terraform as an environment variable,
   so it never appears in generated files, state or output.
 - **To replace the key** (if it may have leaked): on the App's settings page, generate a new
