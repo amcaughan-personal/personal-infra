@@ -118,7 +118,7 @@ resource "aws_iam_role_policy" "cloudtrail_to_cw" {
 
 # NOTE:
 # This SNS topic has no subscribers now. It's just in case.
-# Actionable security alerts are handled via CloudWatch Logs metric alarms,
+# Actionable security alerts are handled via EventBridge (security-events),
 # not CloudTrail delivery notifications.
 resource "aws_sns_topic" "this" {
   count             = var.enable_delivery_notifications ? 1 : 0
