@@ -10,8 +10,7 @@ locals {
     if length(regexall("^[a-z]", trimspace(line))) > 0
   }
 
-  aws_region  = "us-east-2"
-  aws_profile = "default"
+  aws_region = "us-east-2"
 
   # On every taggable resource, so anything in the console points back to the code
   # that manages it: the repo, and the Terragrunt stack within it. The repo's name is
@@ -46,9 +45,9 @@ variable "extra_default_tags" {
   default = {}
 }
 
+# No profile, so AWS_PROFILE decides (or CI's own credentials).
 provider "aws" {
-  region  = "${local.aws_region}"
-  profile = "${local.aws_profile}"
+  region = "${local.aws_region}"
 
   default_tags {
     tags = merge(${jsonencode(local.common_tags)}, var.extra_default_tags)

@@ -41,6 +41,18 @@ docker build -f .devcontainer/Dockerfile -t personal-infra-dev .
 docker run --rm -it -v "$PWD:/workspace" -v "$HOME/.aws:/home/dev/.aws" personal-infra-dev
 ```
 
+Coding agents use the `ReadOnly` role (stack `identity/read-only-access`), which can plan but not change anything or read secrets, unless a task needs more. It shares the admin profile's SSO session, so one sign-in covers both. In `~/.aws/config`:
+
+```ini
+[profile read_only]
+sso_session = my_sso
+sso_account_id = <account ID>
+sso_role_name = ReadOnly
+region = us-east-2
+```
+
+Set `AWS_PROFILE=read_only` in the agent's environment (for Claude Code, `env` in `~/.claude/settings.json`), and plan with `-lock=false`, since taking the state lock is a write. This prevents accidents; it isn't a boundary, because the agent can still pick another profile.
+
 On a new account, run `scripts/tf-backend-setup.sh` once first: it creates the state bucket (`amcaughan-tf-state-us-east-2`) and the `/infra/alert_email` SSM parameter the alert topics subscribe.
 
 How the org's CI reaches AWS
