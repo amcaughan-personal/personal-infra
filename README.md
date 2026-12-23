@@ -32,7 +32,7 @@ What’s intentionally not in here
 
 Usage
 
-This repo is applied manually via Terragrunt. CI is limited to static analysis and security scanning, with no scheduled drift check here; `terragrunt run --all plan` shows any drift.
+This repo is applied manually via Terragrunt. CI is limited to static analysis, security scanning and a monthly read-only drift check of the AWS stacks ([`drift.yml`](.github/workflows/drift.yml), which can also be started by hand).
 
 Work inside the dev container: in VS Code, *Reopen in Container* (`.devcontainer/`). It's the org's base image ([dev-environment](https://github.com/amcaughan-personal/dev-environment): Ubuntu, AWS CLI, [mise](https://mise.jdx.dev)) plus the Terraform and Terragrunt versions from `.tool-versions`, with `~/.aws` mounted. Without VS Code:
 

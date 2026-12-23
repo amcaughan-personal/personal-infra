@@ -24,7 +24,7 @@ data "aws_iam_policy_document" "deny_data_reads" {
     sid           = "DenyOtherS3Objects"
     effect        = "Deny"
     actions       = ["s3:GetObject", "s3:GetObjectVersion", "s3:GetObjectTorrent", "s3:GetObjectVersionTorrent"]
-    not_resources = ["${local.state_bucket}/${var.repo}/*"]
+    not_resources = ["${local.state_bucket}/${coalesce(var.state_prefix, var.repo)}/*"]
   }
 
   statement {

@@ -8,6 +8,7 @@ data "aws_partition" "current" {}
 locals {
   provider_host = trimprefix(var.provider_url, "https://")
   state_bucket  = "arn:${data.aws_partition.current.partition}:s3:::${var.state_bucket}"
+  state_prefix  = coalesce(var.state_prefix, var.repo)
 }
 
 data "aws_iam_policy_document" "plan_assume" {
@@ -49,6 +50,7 @@ module "read_access" {
 
   repo                       = var.repo
   state_bucket               = var.state_bucket
+  state_prefix               = local.state_prefix
   shared_ssm_parameter_paths = var.shared_ssm_parameter_paths
 }
 
@@ -66,14 +68,14 @@ data "aws_iam_policy_document" "plan_state" {
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
-      values   = ["${var.repo}/*"]
+      values   = ["${local.state_prefix}/*"]
     }
   }
 
   statement {
     sid       = "ReadOwnState"
     actions   = ["s3:GetObject"]
-    resources = ["${local.state_bucket}/${var.repo}/*"]
+    resources = ["${local.state_bucket}/${local.state_prefix}/*"]
   }
 }
 
