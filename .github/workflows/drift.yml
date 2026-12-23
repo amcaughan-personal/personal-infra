@@ -1,0 +1,28 @@
+name: drift
+
+# On the first of the month, or when started by hand, plans every AWS stack on main and fails
+# (so GitHub emails) if anything would change: a merged change that was never applied, or
+# something changed in AWS outside Terraform. Read-only, as the plan role; the run's summary
+# lists what differs, by address and type only (this repo is public). The GitHub stack isn't
+# checked: planning it needs the GitHub App's key, which CI can't read.
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # to sign in to AWS as the read-only plan role
+  pull-requests: write # requested by the shared workflow for PR comments; unused here
+
+jobs:
+  plan:
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@f37823e61007294197860a5c8aac48acc257bcc3 # v2.10.0
+    with:
+      aws_region: us-east-2
+      terragrunt_working_dir: infra/aws/terragrunt/live
+      report_title: "Drift check"
+      fail_on_changes: true
+    secrets:
+      aws_role_arn: ${{ secrets.PLAN_ROLE_ARN }}

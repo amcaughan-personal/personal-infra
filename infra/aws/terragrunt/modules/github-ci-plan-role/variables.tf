@@ -33,3 +33,9 @@ variable "public_ecr_pull" {
   type        = bool
   default     = false
 }
+
+variable "state_prefix" {
+  description = "Where the repo's state lives in the bucket, if not under its name."
+  type        = string
+  default     = null
+}

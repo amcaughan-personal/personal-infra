@@ -13,3 +13,9 @@ variable "shared_ssm_parameter_paths" {
   type        = list(string)
   default     = []
 }
+
+variable "state_prefix" {
+  description = "Where the repo's state lives in the bucket, if not under its name."
+  type        = string
+  default     = null
+}
