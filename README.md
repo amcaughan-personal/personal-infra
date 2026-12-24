@@ -28,7 +28,7 @@ What’s intentionally not in here
 
 - Automated apply from CI (this core infra repo would need basically full admin, that's too unsafe)
   Changes are applied manually to keep a clear human approval boundary
-- Multi-account / Organizations setup (Not trying to create a pile of spaghetti, this is for small use cases)
+- More than one AWS account: only the organization itself is managed (`live/management/organization`), and it has one account so far
 
 Usage
 
