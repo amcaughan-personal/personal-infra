@@ -160,6 +160,7 @@ repositories:
     visibility: public
     description: "A shared EKS cluster, brought up on demand: Karpenter, Argo CD, Postgres and monitoring, all from git"
     topics: [kubernetes, eks, karpenter, argo-cd, gitops, terraform, terragrunt]
+    aws_accounts: [projects]
     template: repo-template
     # The cluster-lifecycle role trusts cluster-up.yml in cluster-up and cluster-down.yml in
     # cluster-down. Bringing the cluster up costs money, so each run waits for approval; taking
