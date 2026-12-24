@@ -35,3 +35,9 @@ variable "delivery_notification_topic_name" {
   type    = string
   default = "cloudtrail-log-delivery"
 }
+
+variable "organization_trail" {
+  description = "Log every account in the organization. Only the management account can."
+  type        = bool
+  default     = false
+}

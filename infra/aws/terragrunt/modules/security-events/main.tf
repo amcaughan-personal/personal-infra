@@ -12,7 +12,7 @@ locals {
         "",
         "What:  <event> (<service>)",
         "Who:   <who>",
-        "Where: <region>, from <ip> using <agent>",
+        "Where: account <account>, <region>, from <ip> using <agent>",
         "When:  <time>",
         "Error: <error> (blank if it succeeded)",
         "",
@@ -42,6 +42,7 @@ resource "aws_cloudwatch_event_target" "email" {
       event   = "$.detail.eventName"
       service = "$.detail.eventSource"
       who     = "$.detail.userIdentity.arn"
+      account = "$.account"
       region  = "$.detail.awsRegion"
       ip      = "$.detail.sourceIPAddress"
       agent   = "$.detail.userAgent"
