@@ -275,7 +275,8 @@ resource "github_repository_environment_deployment_policy" "deploy_branch" {
 # Values published by other repos: an SSM parameter at /github/<repo>/<NAME> becomes
 # <NAME> in that repo's Actions settings, and one at /github/<repo>/<environment>/<NAME> in
 # that environment, so workflows read them instead of hard-coding values. Parameters for
-# repos or environments not managed here are ignored.
+# repos or environments not managed here are ignored. Each repo gets the values from its own
+# account only (aws_accounts), so moving it to another account is one change here.
 #
 # Values that contain an AWS account ID, any account's (role ARNs, ECR URLs), become secrets,
 # which GitHub masks in public logs (secrets.<NAME>). The rest become variables (vars.<NAME>).
@@ -283,23 +284,33 @@ resource "github_repository_environment_deployment_policy" "deploy_branch" {
 # "sensitive".
 # --------------------------------------------------------------------------------------
 
-data "aws_ssm_parameters_by_path" "published" {
+data "aws_ssm_parameters_by_path" "management" {
+  path      = "/github/"
+  recursive = true
+}
+
+data "aws_ssm_parameters_by_path" "projects" {
+  provider = aws.projects
+
   path      = "/github/"
   recursive = true
 }
 
 locals {
-  published = {
-    for name, value in zipmap(
-      data.aws_ssm_parameters_by_path.published.names,
-      nonsensitive(data.aws_ssm_parameters_by_path.published.values),
-    ) :
-    trimprefix(name, "/github/") => {
-      parts   = split("/", trimprefix(name, "/github/"))
-      value   = value
-      private = can(regex("(^|[^0-9])[0-9]{12}([^0-9]|$)", value)) # an account ID is 12 digits
+  published = merge([
+    for account, parameters in {
+      management = data.aws_ssm_parameters_by_path.management
+      projects   = data.aws_ssm_parameters_by_path.projects
+      } : {
+      for name, value in zipmap(parameters.names, nonsensitive(parameters.values)) :
+      trimprefix(name, "/github/") => {
+        parts   = split("/", trimprefix(name, "/github/"))
+        value   = value
+        private = can(regex("(^|[^0-9])[0-9]{12}([^0-9]|$)", value)) # an account ID is 12 digits
+      }
+      if contains(try(var.repositories[split("/", trimprefix(name, "/github/"))[0]].aws_accounts, []), account)
     }
-  }
+  ]...)
 
   # /github/<repo>/<NAME>
   repo_values = {

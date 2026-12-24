@@ -17,12 +17,23 @@ permissions:
   pull-requests: write # requested by the shared workflow for PR comments; unused here
 
 jobs:
-  plan:
+  # One job per account, each with that account's own role.
+  management:
     uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@f37823e61007294197860a5c8aac48acc257bcc3 # v2.10.0
     with:
       aws_region: us-east-2
       terragrunt_working_dir: infra/aws/terragrunt/live/management
-      report_title: "Drift check"
+      report_title: "Drift check: management"
       fail_on_changes: true
     secrets:
       aws_role_arn: ${{ secrets.PLAN_ROLE_ARN }}
+
+  projects:
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@f37823e61007294197860a5c8aac48acc257bcc3 # v2.10.0
+    with:
+      aws_region: us-east-2
+      terragrunt_working_dir: infra/aws/terragrunt/live/projects
+      report_title: "Drift check: projects"
+      fail_on_changes: true
+    secrets:
+      aws_role_arn: ${{ secrets.PLAN_ROLE_ARN_PROJECTS }}

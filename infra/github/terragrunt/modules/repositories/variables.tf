@@ -11,6 +11,9 @@ variable "repositories" {
     # (by the repo's own workflow). Adds the release labels that choose a bigger bump, and
     # protects v* tags from being moved or deleted.
     releases = optional(bool, false)
+    # The AWS accounts whose published values this repo gets (see main.tf). One, so a repo never
+    # mixes two accounts' values; only personal-infra has roles in both.
+    aws_accounts = optional(list(string), ["management"])
     # Deployment environments, e.g. { staging = {}, production = { approval = true } }.
     # All deploy only from main; approval = true also needs a reviewer to approve.
     environments = optional(map(object({
@@ -41,6 +44,11 @@ variable "repositories" {
   validation {
     condition     = alltrue([for repo in var.repositories : contains(["public", "private"], repo.visibility)])
     error_message = "visibility must be \"public\" or \"private\"."
+  }
+
+  validation {
+    condition     = alltrue(flatten([for repo in var.repositories : [for a in repo.aws_accounts : contains(["management", "projects"], a)]]))
+    error_message = "aws_accounts can list \"management\" and \"projects\"."
   }
 
   # Fail here rather than halfway through an apply, or by silently dropping a protection.

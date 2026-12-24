@@ -101,7 +101,7 @@ resource "aws_iam_role_policy" "plan_deny_data_reads" {
 # (a secret because it contains the account ID, so GitHub masks it in public logs).
 resource "aws_ssm_parameter" "plan_role_arn" {
   #checkov:skip=CKV2_AWS_34:Not a secret: a role ARN, kept out of public logs by GitHub's secret masking
-  name        = "/github/${var.repo}/PLAN_ROLE_ARN"
+  name        = "/github/${var.repo}/${var.role_arn_name}"
   description = "Terragrunt plan role for ${var.repo} pull requests"
   type        = "String"
   value       = aws_iam_role.plan.arn

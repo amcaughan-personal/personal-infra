@@ -70,6 +70,7 @@ repositories:
     visibility: public
     description: "AWS account baseline (security alerts, cost guardrails, CI roles) and this GitHub org's settings, as Terraform"
     topics: [terraform, terragrunt, aws, github-actions, oidc]
+    aws_accounts: [management, projects] # its drift check has a role in each
     # Must pass before merging. Only checks that run on every PR (no path filters).
     required_checks:
       - "formatting (aws) / formatting"
