@@ -11,5 +11,9 @@ inputs = {
     # EC2 Spot: without it, spot requests (e.g. eks-platform's Karpenter nodes) fail and
     # fall back to on-demand.
     "spot.amazonaws.com",
+    # EKS: whoever creates a cluster or node group needs these to exist, or be allowed to create
+    # roles. eks-platform's cluster-up role isn't.
+    "eks.amazonaws.com",
+    "eks-nodegroup.amazonaws.com",
   ]
 }
