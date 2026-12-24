@@ -181,6 +181,7 @@ repositories:
     visibility: public
     description: "Several data pipelines on Airflow in EKS: ingest from the data-simulator API, dbt models on Athena"
     topics: [airflow, dbt, athena, data-engineering, kubernetes]
+    aws_accounts: [projects]
     template: repo-template
     # Infra applies from main run in infra-production (one environment, like the cluster),
     # and wait for approval. Image builds push from main in `images`, without approval.
