@@ -2,7 +2,7 @@
 # its module and adds its repo's name and OIDC subject prefix.
 
 dependency "github_oidc" {
-  config_path = "${get_repo_root()}/infra/aws/terragrunt/live/identity/github-oidc"
+  config_path = "${dirname(find_in_parent_folders("account.hcl"))}/identity/github-oidc"
 
   mock_outputs = {
     provider_arn = "arn:aws:iam::000000000000:oidc-provider/token.actions.githubusercontent.com"
@@ -15,7 +15,7 @@ dependency "github_oidc" {
 inputs = {
   oidc_provider_arn = dependency.github_oidc.outputs.provider_arn
   provider_url      = dependency.github_oidc.outputs.provider_url
-  state_bucket      = "amcaughan-tf-state-us-east-2"
+  state_bucket      = read_terragrunt_config(find_in_parent_folders("account.hcl")).locals.state_bucket
 
   shared_ssm_parameter_paths = [
     "/services/*", # service URLs, e.g. the API's, read by the ELT
