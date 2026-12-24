@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Creates an account's Terraform state bucket and the parameter with its alert address.
+#   AWS_PROFILE=<a profile for that account> ALERT_EMAIL=<address> scripts/tf-backend-setup.sh <account>
+# <account> is its folder under infra/aws/terragrunt/live, whose account.hcl names the bucket.
+
 # Config
 REGION="us-east-2"
-PROFILE="default"
-BUCKET_NAME="amcaughan-tf-state-us-east-2"
+PROFILE="${AWS_PROFILE:-default}"
+ACCOUNT="${1:?usage: tf-backend-setup.sh <account folder, e.g. management>}"
+ACCOUNT_FILE="$(dirname "${BASH_SOURCE[0]}")/../infra/aws/terragrunt/live/$ACCOUNT/account.hcl"
+BUCKET_NAME="$(sed -n 's/^ *state_bucket *= *"\([^"]*\)".*/\1/p' "$ACCOUNT_FILE")"
+: "${BUCKET_NAME:?no state_bucket in $ACCOUNT_FILE}"
 
 # Alert email (for SNS subscriptions / budgets / whatever)
 SSM_ALERT_EMAIL_PARAM="/infra/alert_email"
@@ -40,6 +47,13 @@ require_aws_cli() {
     echo "ERROR: aws CLI not found. Install AWS CLI v2 and retry."
     exit 1
   fi
+}
+
+# Bucket names are global, so the wrong sign-in would create this account's bucket in another one.
+confirm_account() {
+  echo "Profile $PROFILE is signed in to account $(aws_cmd sts get-caller-identity --query Account --output text)."
+  read -r -p "Set up '$ACCOUNT' ($BUCKET_NAME) there? [y/N] " answer
+  [[ "$answer" == "y" ]] || { echo "Stopped; nothing was changed."; exit 1; }
 }
 
 # Email parameter
@@ -191,6 +205,7 @@ EOF
 
 # Main
 require_aws_cli
+confirm_account
 ensure_alert_email_param
 ensure_state_bucket
 
