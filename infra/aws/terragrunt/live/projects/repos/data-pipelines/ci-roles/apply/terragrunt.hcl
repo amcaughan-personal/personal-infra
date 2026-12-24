@@ -51,6 +51,12 @@ inputs = {
   # The pod roles (data-pipelines-pod-*) need no more than this: ingest writes raw JSON lines
   # to this repo's buckets; dbt queries in its own workgroups and writes its own databases.
   boundary_statements = [
+    # Where the data-simulator API publishes its address.
+    {
+      sid       = "ReadApiAddress"
+      actions   = ["ssm:GetParameter"]
+      resources = [format(local.arn, "ssm", "parameter/services/data-simulator-api/*")]
+    },
     {
       sid       = "UseOwnBuckets"
       actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"]
