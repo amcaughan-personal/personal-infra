@@ -1,5 +1,9 @@
 data "aws_partition" "current" {}
 
+data "aws_organizations_organization" "this" {
+  count = var.organization_trail ? 1 : 0
+}
+
 locals {
   computed_bucket_name = coalesce(
     var.bucket_name,
@@ -72,6 +76,37 @@ data "aws_iam_policy_document" "cloudtrail_bucket" {
       values = [
         "arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/${var.trail_name}"
       ]
+    }
+  }
+
+  # An organization trail writes every account's logs under the organization's ID.
+  dynamic "statement" {
+    for_each = data.aws_organizations_organization.this[*].id
+
+    content {
+      sid = "AWSCloudTrailOrganizationWrite20150319"
+
+      principals {
+        type        = "Service"
+        identifiers = ["cloudtrail.amazonaws.com"]
+      }
+
+      actions   = ["s3:PutObject"]
+      resources = ["${module.log_bucket.bucket_arn}/AWSLogs/${statement.value}/*"]
+
+      condition {
+        test     = "StringEquals"
+        variable = "s3:x-amz-acl"
+        values   = ["bucket-owner-full-control"]
+      }
+
+      condition {
+        test     = "ArnLike"
+        variable = "aws:SourceArn"
+        values = [
+          "arn:${data.aws_partition.current.partition}:cloudtrail:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:trail/${var.trail_name}"
+        ]
+      }
     }
   }
 }
@@ -169,7 +204,7 @@ resource "aws_cloudtrail" "this" {
   include_global_service_events = true
   is_multi_region_trail         = true
   enable_log_file_validation    = true
-  is_organization_trail         = false
+  is_organization_trail         = var.organization_trail
 
   sns_topic_name = var.enable_delivery_notifications ? aws_sns_topic.this[0].name : null
 

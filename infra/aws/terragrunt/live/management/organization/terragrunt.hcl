@@ -8,7 +8,10 @@ terraform {
 
 inputs = {
   trusted_services = [
-    "iam.amazonaws.com", # managing member accounts' root users
-    "sso.amazonaws.com", # signing in (IAM Identity Center)
+    "cloudtrail.amazonaws.com", # one audit log for every account
+    "iam.amazonaws.com",        # managing member accounts' root users
+    "sso.amazonaws.com",        # signing in (IAM Identity Center)
   ]
+
+  policy_types = ["SERVICE_CONTROL_POLICY"] # guardrails
 }

@@ -15,6 +15,9 @@ resource "aws_cloudwatch_event_rule" "guardduty_crypto" {
   description = "Auto-stop instances on GuardDuty EC2 cryptomining findings and notify SNS"
 
   event_pattern = jsonencode({
+    # Member accounts' findings are also sent to the management account's bus, but this can only
+    # stop its own account's instances.
+    account     = [data.aws_caller_identity.current.account_id]
     source      = ["aws.guardduty"]
     detail-type = ["GuardDuty Finding"]
     detail = {

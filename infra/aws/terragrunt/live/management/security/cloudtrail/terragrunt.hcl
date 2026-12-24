@@ -6,7 +6,14 @@ terraform {
   source = "${get_repo_root()}/infra/aws/terragrunt//modules/cloudtrail"
 }
 
+# The organization must trust CloudTrail first.
+dependencies {
+  paths = ["../../organization"]
+}
+
 inputs = {
+  organization_trail = true
+
   trail_name        = "account-trail"
   log_group_name    = "/aws/cloudtrail/account-trail"
   retention_in_days = 30
