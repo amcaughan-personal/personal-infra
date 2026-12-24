@@ -8,6 +8,7 @@ terraform {
 
 inputs = {
   trusted_services = [
+    "iam.amazonaws.com", # managing member accounts' root users
     "sso.amazonaws.com", # signing in (IAM Identity Center)
   ]
 }

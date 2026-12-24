@@ -16,3 +16,12 @@ resource "aws_organizations_organization" "this" {
     prevent_destroy = true
   }
 }
+
+# New member accounts get no root password, and nobody can recover one. The rare task that needs
+# root is done from this account, in a session limited to that task. This account's own root user
+# isn't affected.
+resource "aws_iam_organizations_features" "root_access" {
+  enabled_features = ["RootCredentialsManagement", "RootSessions"]
+
+  depends_on = [aws_organizations_organization.this] # which trusts iam.amazonaws.com
+}
