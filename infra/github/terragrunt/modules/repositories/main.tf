@@ -284,6 +284,12 @@ resource "github_repository_environment_deployment_policy" "deploy_branch" {
 # "sensitive".
 # --------------------------------------------------------------------------------------
 
+data "aws_caller_identity" "management" {}
+
+data "aws_caller_identity" "projects" {
+  provider = aws.projects
+}
+
 data "aws_ssm_parameters_by_path" "management" {
   path      = "/github/"
   recursive = true
@@ -367,6 +373,38 @@ resource "github_actions_environment_secret" "published" {
 
   repository  = github_repository_environment.this[each.value.environment].repository
   environment = github_repository_environment.this[each.value.environment].environment
+  secret_name = each.value.name
+  value       = each.value.value
+}
+
+# --------------------------------------------------------------------------------------
+# Each repo's AWS account ID, as the secret AWS_ACCOUNT_ID (AWS_ACCOUNT_ID_<ACCOUNT> each, for a
+# repo with several). CI role names follow from the repo's name, so with this a workflow can
+# spell out the role it uses: arn:aws:iam::<account ID>:role/github-ci-plan-<repo>.
+# --------------------------------------------------------------------------------------
+
+locals {
+  account_ids = {
+    management = data.aws_caller_identity.management.account_id
+    projects   = data.aws_caller_identity.projects.account_id
+  }
+
+  repo_account_ids = merge([
+    for name, repo in var.repositories : {
+      for account in repo.aws_accounts : "${name}/${account}" => {
+        repository = name
+        name       = length(repo.aws_accounts) == 1 ? "AWS_ACCOUNT_ID" : "AWS_ACCOUNT_ID_${upper(account)}"
+        value      = local.account_ids[account]
+      }
+    }
+  ]...)
+}
+
+resource "github_actions_secret" "aws_account_id" {
+  #checkov:skip=CKV_GIT_4:An account ID isn't a credential; it's a secret so GitHub masks it in public logs
+  for_each = local.repo_account_ids
+
+  repository  = github_repository.this[each.value.repository].name
   secret_name = each.value.name
   value       = each.value.value
 }
