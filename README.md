@@ -103,7 +103,7 @@ Roles that EKS pods use (Pod Identity) follow one convention across three repos,
 
 Since each apply role can create roles only under its own repo's prefix, a repo can't make a `*-pod-*` role for another tenant, and its boundary still caps what its pods can do.
 
-Roles that GitHub deploys assume live here too once a repo's infra is CI-applied, since CI must not be able to change who can assume what. `github-ci-lambda-deploy-role` (stacks `<repo>/ci-roles/deploy-<environment>`) may update one Lambda function's code and invoke it, only from that GitHub environment; it publishes the environment's `DEPLOY_ROLE_ARN` and `FUNCTION_NAME`. `github-ci-environment-role` is the general form: a role one GitHub environment's jobs assume for one job (`purpose`), with the permissions listed in its stack, publishing its ARN and any values the workflow reads (data-simulator-analytics' deploy and dashboard roles).
+Roles that GitHub deploys assume live here too once a repo's infra is CI-applied, since CI must not be able to change who can assume what. `github-ci-environment-role` makes a role that one GitHub environment's jobs assume for one job (`purpose`), with the permissions listed in its stack, publishing its ARN and any values the workflow reads (demo-elt-analytics' deploy and dashboard roles).
 
 Role ARNs are published to SSM at `/github/<repo>/PLAN_ROLE_ARN`, `APPLY_ROLE_ARN` and `APPLY_ROLE_ARN_<ENV>`, and the GitHub stack turns each into that repo's Actions secret of the same name. It reads both accounts, and gives each repo the values from its own (`aws_accounts` in `repositories.yaml`). Any published value that contains an AWS account ID (role ARNs, ECR URLs) becomes a secret rather than a variable, so GitHub masks it in public workflow logs.
 
