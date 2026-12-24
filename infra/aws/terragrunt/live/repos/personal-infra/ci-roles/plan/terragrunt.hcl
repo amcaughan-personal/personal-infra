@@ -19,6 +19,7 @@ inputs = {
 
   oidc_subject_prefix = "repo:amcaughan-personal@271645414/personal-infra@1113297605"
 
-  # On top of the shared paths: the alert email address, which the alert stacks look up.
-  shared_ssm_parameter_paths = ["/infra/*"]
+  # On top of the shared paths: the alert email address, which the alert stacks look up, and
+  # the role ARNs and names this repo publishes for every other repo's workflows (no secrets).
+  shared_ssm_parameter_paths = ["/infra/*", "/github/*"]
 }
