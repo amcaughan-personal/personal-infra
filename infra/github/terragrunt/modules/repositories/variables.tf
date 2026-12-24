@@ -11,9 +11,10 @@ variable "repositories" {
     # (by the repo's own workflow). Adds the release labels that choose a bigger bump, and
     # protects v* tags from being moved or deleted.
     releases = optional(bool, false)
-    # The AWS accounts whose published values this repo gets (see main.tf). One, so a repo never
-    # mixes two accounts' values; only personal-infra has roles in both.
-    aws_accounts = optional(list(string), ["management"])
+    # The AWS accounts this repo's CI signs in to: it gets their IDs and the values published for
+    # it there (see main.tf). One, so a repo never mixes two accounts' values; only
+    # personal-infra has roles in both.
+    aws_accounts = optional(list(string), [])
     # Deployment environments, e.g. { staging = {}, production = { approval = true } }.
     # All deploy only from main; approval = true also needs a reviewer to approve.
     environments = optional(map(object({
