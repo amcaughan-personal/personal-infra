@@ -23,6 +23,7 @@ locals {
         "ecr:PutLifecyclePolicy",
         "ecr:PutImageTagMutability",
         "ecr:PutImageScanningConfiguration",
+        "ecr:SetRepositoryPolicy",
         "ecr:TagResource",
         "ecr:UntagResource",
       ]
@@ -40,8 +41,6 @@ inputs = {
   github_environments  = [local.production ? "infra-production" : "infra-dev"]
   state_write_prefixes = local.production ? ["live/prod/"] : ["live/dev/", "live/shared/"]
 
-  # Creating the dbt runner's function stays a local apply: Lambda needs its creator to read the
-  # image from ECR, which CI roles can't (image contents count as data).
   manage_statements = concat(local.registry_statements, [
     {
       sid = "Buckets"
