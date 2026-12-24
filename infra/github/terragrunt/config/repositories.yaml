@@ -154,7 +154,7 @@ repositories:
       - "security / gitleaks / gitleaks"
       - "security / actionlint / actionlint"
 
-  data-pipelines:
+  demo-eks-data-pipelines:
     visibility: public
     description: "Several data pipelines on Airflow in EKS: ingest from the data-simulator API, dbt models on Athena"
     topics: [airflow, dbt, athena, data-engineering, kubernetes]

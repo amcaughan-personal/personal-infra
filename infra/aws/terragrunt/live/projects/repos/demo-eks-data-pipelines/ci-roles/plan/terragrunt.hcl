@@ -13,9 +13,9 @@ terraform {
 }
 
 inputs = {
-  repo = "data-pipelines"
+  repo = "demo-eks-data-pipelines"
 
   # GitHub's immutable OIDC subject: org and repo by name and numeric ID, so a repo
   # deleted and recreated under the same name doesn't match.
-  oidc_subject_prefix = "repo:amcaughan-personal@271645414/data-pipelines@1470781659"
+  oidc_subject_prefix = "repo:amcaughan-personal@271645414/demo-eks-data-pipelines@1470781659"
 }

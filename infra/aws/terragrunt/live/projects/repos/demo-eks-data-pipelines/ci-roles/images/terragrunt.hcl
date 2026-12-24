@@ -12,17 +12,17 @@ terraform {
 }
 
 locals {
-  repositories = "arn:aws:ecr:us-east-2:${get_aws_account_id()}:repository/data-pipelines-*"
+  repositories = "arn:aws:ecr:us-east-2:${get_aws_account_id()}:repository/demo-eks-data-pipelines-*"
 }
 
-# Builds data-pipelines' images (ingest, dbt) on main and pushes them to its registries.
+# Builds demo-eks-data-pipelines' images (ingest, dbt) on main and pushes them to its registries.
 # Pushing changes nothing that runs: a pipeline uses an image only once its DAG names the tag.
 inputs = {
-  repo                = "data-pipelines"
-  oidc_subject_prefix = "repo:amcaughan-personal@271645414/data-pipelines@1470781659"
+  repo                = "demo-eks-data-pipelines"
+  oidc_subject_prefix = "repo:amcaughan-personal@271645414/demo-eks-data-pipelines@1470781659"
   github_environment  = "images"
   purpose             = "images"
-  description         = "push data-pipelines' container images"
+  description         = "push demo-eks-data-pipelines' container images"
 
   statements = [
     # Signing in to ECR is account-wide; reading and pushing are limited to the registries.
