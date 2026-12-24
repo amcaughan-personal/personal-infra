@@ -12,12 +12,15 @@ locals {
 
   aws_region = "us-east-2"
 
+  # Which account a stack is in: the folder directly under live/, described by its account.hcl.
+  account = read_terragrunt_config(find_in_parent_folders("account.hcl")).locals
+
   # On every taggable resource, so anything in the console points back to the code
   # that manages it: the repo, and the Terragrunt stack within it. The repo's name is
   # its old spelling, kept because changing it would retag every resource for no benefit.
   common_tags = {
     Repo      = "amcaughan-personal/personal_infra"
-    Stack     = path_relative_to_include() # e.g. live/security/cloudtrail
+    Stack     = path_relative_to_include() # e.g. live/management/security/cloudtrail
     ManagedBy = "terragrunt"
     Owner     = "amcaughan"
   }
@@ -27,8 +30,10 @@ remote_state {
   backend = "s3"
 
   config = {
-    bucket       = "amcaughan-tf-state-us-east-2"
-    key          = "aws_infra/${path_relative_to_include()}/terraform.tfstate"
+    # Each account keeps its own state, which only that account can open, so a stack run with the
+    # wrong account's sign-in stops here. The key leaves the account's folder out.
+    bucket       = local.account.state_bucket
+    key          = "aws_infra/live/${trimprefix(path_relative_to_include(), "live/${local.account.account}/")}/terraform.tfstate"
     region       = local.aws_region
     encrypt      = true
     use_lockfile = true
