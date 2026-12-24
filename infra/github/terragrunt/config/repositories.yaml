@@ -70,32 +70,6 @@ repositories:
       - "security / gitleaks / gitleaks"
       - "security / actionlint / actionlint"
 
-  data-simulator-elt:
-    visibility: public
-    description: "Hourly ingest of the data-simulator API's payments feed into S3, queryable in Athena"
-    topics: [data-engineering, elt, aws-lambda, s3, athena, glue, terragrunt]
-    aws_accounts: [projects]
-    # Code deploys from main only, dev first. Each environment's AWS deploy role
-    # trusts only jobs in that environment.
-    #
-    # Infra applies from main run in the infra-* environments, so code deploy jobs can't
-    # assume the apply role (and the reverse). Production applies wait for approval.
-    environments:
-      dev: {}
-      production:
-        approval: false # set to true to require a reviewer before production deploys
-      infra-dev: {}
-      infra-production:
-        approval: true
-    # Must pass before merging. Only checks that run on every PR (no path filters).
-    required_checks:
-      - "formatting / formatting"
-      - "python / python"
-      - "security / checkov / checkov"
-      - "security / trivy / trivy"
-      - "security / gitleaks / gitleaks"
-      - "security / actionlint / actionlint"
-
   personal-infra:
     visibility: public
     description: "AWS account baseline (security alerts, cost guardrails, CI roles) and this GitHub org's settings, as Terraform"
@@ -120,35 +94,6 @@ repositories:
     required_checks:
       - "actionlint / actionlint"
       - "tests"
-      - "security / checkov / checkov"
-      - "security / trivy / trivy"
-      - "security / gitleaks / gitleaks"
-      - "security / actionlint / actionlint"
-
-  data-simulator-analytics:
-    visibility: public
-    description: "dbt models (bronze, silver, gold) on Athena over the ELT's payments data, with a daily dashboard"
-    topics: [dbt, athena, analytics-engineering, data-engineering, vega-lite]
-    aws_accounts: [projects]
-    homepage_url: "https://amcaughan-personal.github.io/data-simulator-analytics/"
-    template: repo-template
-    pages: true # the dashboard
-    # The dbt runner deploys from main only, dev first; the dashboard's data refresh runs in
-    # `dashboard`. Each environment's AWS role trusts only jobs in that environment.
-    # Infra applies from main run in infra-*, apart from the deploy jobs; production
-    # applies wait for approval.
-    environments:
-      dev: {}
-      production:
-        approval: false # set to true to require a reviewer before production deploys
-      dashboard: {}
-      infra-dev: {}
-      infra-production:
-        approval: true
-    # Must pass before merging. Only checks that run on every PR (no path filters).
-    required_checks:
-      - "formatting / formatting"
-      - "python / python"
       - "security / checkov / checkov"
       - "security / trivy / trivy"
       - "security / gitleaks / gitleaks"

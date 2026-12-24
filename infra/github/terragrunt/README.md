@@ -84,3 +84,15 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
    `security / actionlint / actionlint`). Do the same when a repo gains a workflow that runs on every PR.
 
 Without `template`, the repo starts with an empty README so `main` exists.
+
+## Archiving a repository
+
+Terraform won't delete a repo, and an archived one rejects changes to its settings, so an archived
+repo leaves this stack:
+
+1. Remove its entry, and its CI roles from `infra/aws` (destroy those first).
+2. Take the repo itself out of the state, so the plan only removes its settings:
+   `terragrunt state rm 'github_repository.this["<repo>"]'`. Do the same for
+   `github_repository_pages.this["<repo>"]` to keep its site up.
+3. Plan, check that only that repo's settings go, and apply.
+4. `gh repo archive amcaughan-personal/<repo>`
