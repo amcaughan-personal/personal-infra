@@ -277,13 +277,11 @@ resource "github_repository_environment_deployment_policy" "deploy_branch" {
 # that environment, so workflows read them instead of hard-coding values. Parameters for
 # repos or environments not managed here are ignored.
 #
-# Values that contain the AWS account ID (role ARNs, ECR URLs) become secrets, which
-# GitHub masks in public logs (secrets.<NAME>). The rest become variables (vars.<NAME>).
+# Values that contain an AWS account ID, any account's (role ARNs, ECR URLs), become secrets,
+# which GitHub masks in public logs (secrets.<NAME>). The rest become variables (vars.<NAME>).
 # None are secret in themselves, so they're unmarked from the provider's blanket
 # "sensitive".
 # --------------------------------------------------------------------------------------
-
-data "aws_caller_identity" "current" {}
 
 data "aws_ssm_parameters_by_path" "published" {
   path      = "/github/"
@@ -299,7 +297,7 @@ locals {
     trimprefix(name, "/github/") => {
       parts   = split("/", trimprefix(name, "/github/"))
       value   = value
-      private = strcontains(value, data.aws_caller_identity.current.account_id)
+      private = can(regex("(^|[^0-9])[0-9]{12}([^0-9]|$)", value)) # an account ID is 12 digits
     }
   }
 
