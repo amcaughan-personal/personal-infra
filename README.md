@@ -53,7 +53,7 @@ region = us-east-2
 
 Set `AWS_PROFILE=read_only` in the agent's environment (for Claude Code, `env` in `~/.claude/settings.json`), and plan with `-lock=false`, since taking the state lock is a write. This prevents accidents; it isn't a boundary, because the agent can still pick another profile.
 
-On a new account, run `scripts/tf-backend-setup.sh` once first: it creates the state bucket (`amcaughan-tf-state-us-east-2`) and the `/infra/alert_email` SSM parameter the alert topics subscribe.
+On a new account, run `scripts/tf-backend-setup.sh <account>` once first (its folder needs an `account.hcl`): it creates the state bucket and the `/infra/alert_email` SSM parameter the alert topics subscribe.
 
 How the org's CI reaches AWS
 
