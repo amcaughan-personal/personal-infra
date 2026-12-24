@@ -49,9 +49,6 @@ repositories:
     topics: [data-engineering, analytics-engineering, elt, dbt, athena, aws-lambda, terragrunt]
     aws_accounts: [projects]
     pages: true # the dashboard
-    # Main is unprotected only until the two repos it's made from (data-simulator-elt and
-    # data-simulator-analytics) are pushed with their history.
-    protected_main: false
     # Code deploys from main only, dev first; the dashboard's data refresh runs in `dashboard`.
     # Each environment's AWS role trusts only jobs in that environment. Infra applies from
     # main run in infra-*, apart from the deploy jobs; production applies wait for approval.
@@ -63,6 +60,15 @@ repositories:
       infra-dev: {}
       infra-production:
         approval: true
+    # Must pass before merging. Only checks that run on every PR (no path filters).
+    required_checks:
+      - "formatting / formatting"
+      - "elt / python"
+      - "analytics / python"
+      - "security / checkov / checkov"
+      - "security / trivy / trivy"
+      - "security / gitleaks / gitleaks"
+      - "security / actionlint / actionlint"
 
   data-simulator-elt:
     visibility: public
