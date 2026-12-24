@@ -63,7 +63,7 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
   follow from the repo name, so workflows spell out the role they use.
 - **Environment variables published by other repos**: an SSM parameter at
   `/github/<repo>/<environment>/<NAME>` becomes the variable `<NAME>` in that environment,
-  for values like URLs and role ARNs (never secrets). A repo publishes them from its own
+  for values like URLs (never secrets). A repo publishes them from its own
   Terraform; workflows read `vars.<NAME>`.
 
 ## Creating a repository

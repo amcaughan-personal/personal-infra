@@ -17,9 +17,6 @@ inputs = {
   repo         = "personal-infra"
   state_prefix = "aws_infra"
 
-  # This repo has a plan role in each account, so this one's secret needs a name of its own.
-  role_arn_name = "PLAN_ROLE_ARN_PROJECTS"
-
   oidc_subject_prefix = "repo:amcaughan-personal@271645414/personal-infra@1113297605"
 
   # On top of the shared paths: the alert email address, which the alert stacks look up, and

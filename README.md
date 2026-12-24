@@ -103,9 +103,9 @@ Roles that EKS pods use (Pod Identity) follow one convention across three repos,
 
 Since each apply role can create roles only under its own repo's prefix, a repo can't make a `*-pod-*` role for another tenant, and its boundary still caps what its pods can do.
 
-Roles that GitHub deploys assume live here too once a repo's infra is CI-applied, since CI must not be able to change who can assume what. `github-ci-environment-role` makes a role that one GitHub environment's jobs assume for one job (`purpose`), with the permissions listed in its stack, publishing its ARN and any values the workflow reads (demo-elt-analytics' deploy and dashboard roles).
+Roles that GitHub deploys assume live here too once a repo's infra is CI-applied, since CI must not be able to change who can assume what. `github-ci-environment-role` makes a role that one GitHub environment's jobs assume for one job (`purpose`), with the permissions listed in its stack (e.g. demo-elt-analytics' deploy and dashboard roles).
 
-Role ARNs are published to SSM at `/github/<repo>/PLAN_ROLE_ARN`, `APPLY_ROLE_ARN` and `APPLY_ROLE_ARN_<ENV>`, and the GitHub stack turns each into that repo's Actions secret of the same name. It reads both accounts, and gives each repo the values from its own (`aws_accounts` in `repositories.yaml`). Any published value that contains an AWS account ID (role ARNs, ECR URLs) becomes a secret rather than a variable, so GitHub masks it in public workflow logs.
+Role names follow from the repo's name, so a workflow spells out the role it uses: `arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-ci-plan-<repo>`. The GitHub stack gives each repo that secret, from its `aws_accounts` in `repositories.yaml`; it's a secret so GitHub masks the account ID in public logs. A repo can also publish values for its own workflows (the API does, for its URL) in SSM at `/github/<repo>/[<environment>/]<NAME>`: the GitHub stack turns each into a secret if it contains an account ID, otherwise a variable.
 
 The roles trust GitHub's immutable OIDC subject (`repo:<org>@<org id>/<repo>@<repo id>:...`), so a repo deleted and recreated under the same name doesn't match. The org is opted in to that format with one API call, because the GitHub Terraform provider can't manage it. GitHub requires claim keys with it; `repo` and `context` match its default subject:
 

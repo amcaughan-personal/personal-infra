@@ -55,17 +55,6 @@ variable "statements" {
   }))
 }
 
-variable "role_arn_name" {
-  description = "Name the role's ARN is published under, e.g. DEPLOY_ROLE_ARN."
-  type        = string
-}
-
-variable "published_values" {
-  description = "Other values the workflow reads, published next to the role ARN."
-  type        = map(string)
-  default     = {}
-}
-
 variable "oidc_provider_arn" {
   type = string
 }

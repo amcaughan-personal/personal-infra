@@ -5,9 +5,7 @@
 # Who may assume it: jobs in var.github_environment, or each entry in var.trusted (an
 # environment or a branch, optionally pinned to one workflow file in the repo).
 #
-# Its ARN and any other values the workflow needs are published to SSM under
-# /github/<repo>/<environment>/ (or /github/<repo>/ for a role without one); personal-infra's
-# GitHub stack turns each into a secret (values with the account ID) or variable.
+# Workflows name it, github-ci-<purpose>-<repo>[-<environment>], with their AWS_ACCOUNT_ID secret.
 
 locals {
   provider_host = trimprefix(var.provider_url, "https://")
@@ -15,7 +13,6 @@ locals {
   trusted = coalesce(var.trusted, [{ environment = var.github_environment, ref = "refs/heads/main", workflow = null }])
 
   name_suffix = var.github_environment == null ? "" : "-${var.github_environment}"
-  ssm_prefix  = var.github_environment == null ? "/github/${var.repo}" : "/github/${var.repo}/${var.github_environment}"
 }
 
 data "aws_iam_policy_document" "assume" {
@@ -88,16 +85,6 @@ resource "aws_iam_role_policy" "this" {
   name   = var.purpose
   role   = aws_iam_role.this.id
   policy = data.aws_iam_policy_document.this.json
-}
-
-resource "aws_ssm_parameter" "values" {
-  #checkov:skip=CKV2_AWS_34:Not secrets: role ARNs and resource names; ones with the account ID become masked GitHub secrets
-  for_each = merge({ (var.role_arn_name) = aws_iam_role.this.arn }, var.published_values)
-
-  name        = "${local.ssm_prefix}/${each.key}"
-  description = var.github_environment == null ? "${each.key} for ${var.repo}" : "${each.key} for ${var.repo}'s ${var.github_environment} environment"
-  type        = "String"
-  value       = each.value
 }
 
 # Optional: read every resource's configuration (not data contents), like the plan and apply
