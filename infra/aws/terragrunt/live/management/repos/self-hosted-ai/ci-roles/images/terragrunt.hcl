@@ -40,9 +40,4 @@ inputs = {
       resources = [local.repositories]
     },
   ]
-
-  role_arn_name = "IMAGES_ROLE_ARN"
-  published_values = {
-    REGISTRY = "${get_aws_account_id()}.dkr.ecr.us-east-2.amazonaws.com"
-  }
 }

@@ -63,6 +63,4 @@ inputs = {
       resources = [local.warehouse]
     },
   ]
-
-  role_arn_name = "DASHBOARD_ROLE_ARN"
 }

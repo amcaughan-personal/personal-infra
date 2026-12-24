@@ -21,9 +21,8 @@ locals {
   prefix        = coalesce(var.resource_prefix, var.repo)
 
   # Production's role, and the only role of a repo with one environment, has no suffix.
-  name          = var.environment == null ? var.repo : "${var.repo}-${var.environment}"
-  arn_parameter = var.environment == null ? "APPLY_ROLE_ARN" : "APPLY_ROLE_ARN_${upper(var.environment)}"
-  own_roles     = "arn:${local.partition}:iam::${local.account_id}:role/${local.prefix}-*"
+  name      = var.environment == null ? var.repo : "${var.repo}-${var.environment}"
+  own_roles = "arn:${local.partition}:iam::${local.account_id}:role/${local.prefix}-*"
   ci_identity = [
     "arn:${local.partition}:iam::${local.account_id}:role/github-ci-*",
     "arn:${local.partition}:iam::${local.account_id}:policy/github-ci-*",
@@ -274,14 +273,4 @@ resource "aws_iam_role_policy" "apply_guardrails" {
   name   = "guardrails"
   role   = aws_iam_role.apply.id
   policy = data.aws_iam_policy_document.apply_guardrails.json
-}
-
-# personal-infra's GitHub stack turns this into the repo's Actions secret of the same name
-# (a secret because it contains the account ID, so GitHub masks it in public logs).
-resource "aws_ssm_parameter" "apply_role_arn" {
-  #checkov:skip=CKV2_AWS_34:Not a secret: a role ARN, kept out of public logs by GitHub's secret masking
-  name        = "/github/${var.repo}/${local.arn_parameter}"
-  description = "Terragrunt apply role for ${var.repo}'s main branch${var.environment == null ? "" : ", ${var.environment} only"}"
-  type        = "String"
-  value       = aws_iam_role.apply.arn
 }

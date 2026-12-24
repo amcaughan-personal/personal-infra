@@ -62,6 +62,4 @@ inputs = {
       resources = [format(local.arn, "codedeploy", "application:${local.function_name}")]
     },
   ]
-
-  role_arn_name = "DEPLOY_ROLE_ARN"
 }

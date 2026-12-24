@@ -142,6 +142,4 @@ inputs = {
       resources = ["*"]
     },
   ]
-
-  role_arn_name = "LIFECYCLE_ROLE_ARN"
 }

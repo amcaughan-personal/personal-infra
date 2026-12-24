@@ -97,16 +97,6 @@ resource "aws_iam_role_policy" "plan_deny_data_reads" {
   policy = module.read_access.deny_data_reads_json
 }
 
-# personal-infra's GitHub stack turns this into the repo's PLAN_ROLE_ARN Actions secret
-# (a secret because it contains the account ID, so GitHub masks it in public logs).
-resource "aws_ssm_parameter" "plan_role_arn" {
-  #checkov:skip=CKV2_AWS_34:Not a secret: a role ARN, kept out of public logs by GitHub's secret masking
-  name        = "/github/${var.repo}/${var.role_arn_name}"
-  description = "Terragrunt plan role for ${var.repo} pull requests"
-  type        = "String"
-  value       = aws_iam_role.plan.arn
-}
-
 # Signing in to public ECR: ecr-public:GetAuthorizationToken comes with read access; this is
 # the bearer token it needs. No sts:AWSServiceName condition: public ECR's request doesn't carry
 # it (denied in CI with it), and a bearer token is no use for services the role can't otherwise

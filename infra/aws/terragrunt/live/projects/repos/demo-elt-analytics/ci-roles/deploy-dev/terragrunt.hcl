@@ -60,6 +60,4 @@ inputs = {
       resources = local.function_arns
     },
   ]
-
-  role_arn_name = "DEPLOY_ROLE_ARN"
 }

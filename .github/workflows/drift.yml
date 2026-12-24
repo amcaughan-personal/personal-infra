@@ -26,7 +26,7 @@ jobs:
       report_title: "Drift check: management"
       fail_on_changes: true
     secrets:
-      aws_role_arn: ${{ secrets.PLAN_ROLE_ARN }}
+      aws_role_arn: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID_MANAGEMENT }}:role/github-ci-plan-personal-infra
 
   projects:
     uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@f37823e61007294197860a5c8aac48acc257bcc3 # v2.10.0
@@ -36,4 +36,4 @@ jobs:
       report_title: "Drift check: projects"
       fail_on_changes: true
     secrets:
-      aws_role_arn: ${{ secrets.PLAN_ROLE_ARN_PROJECTS }}
+      aws_role_arn: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID_PROJECTS }}:role/github-ci-plan-personal-infra
