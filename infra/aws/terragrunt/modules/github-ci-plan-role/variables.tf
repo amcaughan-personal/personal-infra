@@ -39,3 +39,9 @@ variable "state_prefix" {
   type        = string
   default     = null
 }
+
+variable "role_arn_name" {
+  description = "What to publish the role's ARN as, for a repo with a plan role in more than one account."
+  type        = string
+  default     = "PLAN_ROLE_ARN"
+}

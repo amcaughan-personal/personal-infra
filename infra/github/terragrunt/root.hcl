@@ -65,9 +65,26 @@ provider "github" {
   app_auth {}
 }
 
-# Reads values other repos publish for their workflows (see modules/repositories).
+# These read values other repos publish for their workflows (see modules/repositories): the first
+# from the management account, whose admin sign-in this stack needs, the second from projects.
 provider "aws" {
   region = "${local.aws_region}"
+}
+
+data "aws_organizations_organization" "this" {}
+
+locals {
+  projects_account_id = one([for a in data.aws_organizations_organization.this.non_master_accounts : a.id if a.name == "projects"])
+}
+
+provider "aws" {
+  alias  = "projects"
+  region = "${local.aws_region}"
+
+  assume_role {
+    # From personal-infra's identity/github-values-reader.
+    role_arn = "arn:aws:iam::$${local.projects_account_id}:role/github-values-reader"
+  }
 }
 EOF
 }
