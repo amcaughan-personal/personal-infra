@@ -21,6 +21,7 @@ repositories:
     description: "Synthetic data API: describe your columns and distributions, get realistic rows or an endless stream. FastAPI on Lambda, CloudFront, canary deploys"
     homepage_url: "https://amcaughan-personal.github.io/data-simulator-api/"
     topics: [synthetic-data, fastapi, aws-lambda, cloudfront, terraform, terragrunt]
+    aws_accounts: [projects]
     pages: true # the static API reference
     # Both deploy from main only. Each environment's AWS deploy role trusts only jobs in
     # that environment. Infra applies from main run in infra-*; production applies wait
@@ -45,6 +46,7 @@ repositories:
     visibility: public
     description: "Hourly ingest of the data-simulator API's payments feed into S3, queryable in Athena"
     topics: [data-engineering, elt, aws-lambda, s3, athena, glue, terragrunt]
+    aws_accounts: [projects]
     # Code deploys from main only, dev first. Each environment's AWS deploy role
     # trusts only jobs in that environment.
     #
@@ -99,6 +101,7 @@ repositories:
     visibility: public
     description: "dbt models (bronze, silver, gold) on Athena over the ELT's payments data, with a daily dashboard"
     topics: [dbt, athena, analytics-engineering, data-engineering, vega-lite]
+    aws_accounts: [projects]
     homepage_url: "https://amcaughan-personal.github.io/data-simulator-analytics/"
     template: repo-template
     pages: true # the dashboard
