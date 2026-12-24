@@ -209,7 +209,7 @@ data "aws_iam_policy_document" "apply_resources" {
   }
 
   # Only to the services listed; none for a repo whose roles are linked to their users
-  # elsewhere (e.g. data-pipelines' pod roles, by eks-platform).
+  # elsewhere (e.g. demo-eks-data-pipelines' pod roles, by eks-platform).
   dynamic "statement" {
     for_each = length(var.pass_role_services) > 0 ? [1] : []
     content {

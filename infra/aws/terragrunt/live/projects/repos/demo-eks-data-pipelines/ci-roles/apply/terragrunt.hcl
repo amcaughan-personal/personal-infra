@@ -13,14 +13,14 @@ terraform {
 }
 
 locals {
-  # Every data-pipelines resource is named data-pipelines-*; Glue names use underscores.
-  prefix = "data-pipelines"
+  # Every demo-eks-data-pipelines resource is named demo-eks-data-pipelines-*; Glue names use underscores.
+  prefix = "demo-eks-data-pipelines"
   arn    = "arn:aws:%s:us-east-2:${get_aws_account_id()}:%s"
 }
 
 inputs = {
-  repo                = "data-pipelines"
-  oidc_subject_prefix = "repo:amcaughan-personal@271645414/data-pipelines@1470781659"
+  repo                = "demo-eks-data-pipelines"
+  oidc_subject_prefix = "repo:amcaughan-personal@271645414/demo-eks-data-pipelines@1470781659"
 
   # One environment, like the cluster it runs on. Applies wait for approval.
   github_environments = ["infra-production"]
@@ -39,7 +39,7 @@ inputs = {
     {
       sid       = "Catalog"
       actions   = ["glue:CreateDatabase", "glue:UpdateDatabase", "glue:CreateTable", "glue:UpdateTable", "glue:TagResource", "glue:UntagResource"]
-      resources = [format(local.arn, "glue", "catalog"), format(local.arn, "glue", "database/data_pipelines*"), format(local.arn, "glue", "table/data_pipelines*/*")]
+      resources = [format(local.arn, "glue", "catalog"), format(local.arn, "glue", "database/demo_eks_data_pipelines*"), format(local.arn, "glue", "table/demo_eks_data_pipelines*/*")]
     },
     {
       sid       = "Workgroups"
@@ -48,7 +48,7 @@ inputs = {
     },
   ]
 
-  # The pod roles (data-pipelines-pod-*) need no more than this: ingest writes raw JSON lines
+  # The pod roles (demo-eks-data-pipelines-pod-*) need no more than this: ingest writes raw JSON lines
   # to this repo's buckets; dbt queries in its own workgroups and writes its own databases.
   boundary_statements = [
     # Where the data-simulator API publishes its address.
@@ -88,7 +88,7 @@ inputs = {
         "glue:CreatePartition", "glue:BatchCreatePartition", "glue:UpdatePartition",
         "glue:DeletePartition", "glue:BatchDeletePartition",
       ]
-      resources = [format(local.arn, "glue", "catalog"), format(local.arn, "glue", "database/data_pipelines*"), format(local.arn, "glue", "table/data_pipelines*/*")]
+      resources = [format(local.arn, "glue", "catalog"), format(local.arn, "glue", "database/demo_eks_data_pipelines*"), format(local.arn, "glue", "table/demo_eks_data_pipelines*/*")]
     },
   ]
 

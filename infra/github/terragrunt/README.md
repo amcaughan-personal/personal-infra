@@ -85,6 +85,17 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
 
 Without `template`, the repo starts with an empty README so `main` exists.
 
+## Renaming a repository
+
+Its AWS names follow the repo's, so they're replaced, not renamed: destroy the project's own stacks
+with the old name first (fine for projects whose data can be pulled again), then:
+
+1. Rename its entry, and its CI roles' folder and names in `infra/aws`.
+2. Move everything it has in this stack's state to the new key, so the plan renames it instead of
+   making a new repo: `terragrunt state mv` for each `terragrunt state list | grep '"<old>'`.
+3. Plan, check that the repo is updated in place, and apply. GitHub redirects the old address.
+4. Apply the new CI roles, and destroy the old ones.
+
 ## Archiving a repository
 
 Terraform won't delete a repo, and an archived one rejects changes to its settings, so an archived
