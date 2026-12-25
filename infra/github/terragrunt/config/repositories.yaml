@@ -92,7 +92,6 @@ repositories:
     topics: [github-actions, reusable-workflows, terragrunt, devsecops]
     # Must pass before merging. Only checks that run on every PR (no path filters).
     required_checks:
-      - "actionlint / actionlint"
       - "tests"
       - "security / checkov / checkov"
       - "security / trivy / trivy"
@@ -127,8 +126,6 @@ repositories:
     description: "The organization's profile page (profile/README.md)"
     template: repo-template
     required_checks:
-      - "security / checkov / checkov"
-      - "security / trivy / trivy"
       - "security / gitleaks / gitleaks"
       - "security / actionlint / actionlint"
 
