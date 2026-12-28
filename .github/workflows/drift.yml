@@ -19,7 +19,7 @@ permissions:
 jobs:
   # One job per account, each with that account's own role.
   management:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@f37823e61007294197860a5c8aac48acc257bcc3 # v2.10.0
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@76cad2fdbbac6f4e59c60c0be859dbce64309378 # v2.12.3
     with:
       aws_region: us-east-2
       terragrunt_working_dir: infra/aws/terragrunt/live/management
@@ -29,7 +29,7 @@ jobs:
       aws_role_arn: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID_MANAGEMENT }}:role/github-ci-plan-personal-infra
 
   projects:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@f37823e61007294197860a5c8aac48acc257bcc3 # v2.10.0
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@76cad2fdbbac6f4e59c60c0be859dbce64309378 # v2.12.3
     with:
       aws_region: us-east-2
       terragrunt_working_dir: infra/aws/terragrunt/live/projects
