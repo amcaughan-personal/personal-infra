@@ -160,7 +160,7 @@ resource "github_repository_ruleset" "protected_main" {
       content {
         # A PR must include the latest main before merging, so its checks (including the
         # Terraform plan comment) ran against what will actually land.
-        strict_required_status_checks_policy = true
+        strict_required_status_checks_policy = each.value.require_up_to_date
         dynamic "required_check" {
           for_each = each.value.required_checks
           content {

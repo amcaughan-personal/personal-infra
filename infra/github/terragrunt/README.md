@@ -48,7 +48,8 @@ Per entry in `config/repositories.yaml` (set only what differs from the defaults
   - description, homepage and topics per repo; GitHub Pages left to each repo's workflow
 - **Protected Main** (public repos, on unless `protected_main: false`)
   - every change goes through a PR (no approval needed in a solo org); threads resolved
-  - the repo's `required_checks` must pass, reported by GitHub Actions
+  - the repo's `required_checks` must pass, reported by GitHub Actions, on a branch that includes
+    the latest `main` (unless `require_up_to_date: false`)
   - linear history; no force pushes or branch deletion
   - admins can bypass, but only through a PR
 - **Deployment environments** (e.g. `environments: { staging: {}, production: { approval: true } }`)

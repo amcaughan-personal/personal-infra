@@ -208,3 +208,11 @@ repositories:
       production: {}
       infra-production:
         approval: true
+    # Several posts can be open as PRs at once; merging one shouldn't hold up the others.
+    require_up_to_date: false
+    # Must pass before merging. Only checks that run on every PR (no path filters).
+    required_checks:
+      - "security / checkov / checkov"
+      - "security / trivy / trivy"
+      - "security / gitleaks / gitleaks"
+      - "security / actionlint / actionlint"
