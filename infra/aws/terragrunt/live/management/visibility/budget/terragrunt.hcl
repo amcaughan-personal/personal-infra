@@ -29,6 +29,7 @@ inputs = {
   sns_topic_arn    = dependency.visibility_alerts_sns.outputs.topic_arn
 
   notifications = [
+    { notification_type = "ACTUAL", threshold = 20.0 }, # $10: well above an idle month
     { notification_type = "ACTUAL", threshold = 60.0 },
     { notification_type = "ACTUAL", threshold = 100.0 },
     { notification_type = "FORECASTED", threshold = 100.0 },
