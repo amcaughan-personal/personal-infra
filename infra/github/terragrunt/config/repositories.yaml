@@ -195,3 +195,16 @@ repositories:
       - "security / trivy / trivy"
       - "security / gitleaks / gitleaks"
       - "security / actionlint / actionlint"
+
+  websites:
+    visibility: public
+    description: "My websites on AWS: a blog, games and small apps behind one CloudFront front door"
+    topics: [aws, cloudfront, s3, astro, terraform, terragrunt]
+    aws_accounts: [projects]
+    template: repo-template
+    # Site files deploy from main in production, without approval. Infra applies from main run
+    # in infra-production and wait for approval.
+    environments:
+      production: {}
+      infra-production:
+        approval: true
