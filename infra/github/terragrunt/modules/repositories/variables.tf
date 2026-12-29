@@ -7,6 +7,9 @@ variable "repositories" {
     visibility      = optional(string, "private")
     protected_main  = optional(bool, true)       # PRs required on main (the Protected Main ruleset)
     required_checks = optional(list(string), []) # must pass before merging to main
+    # A PR must also include the latest main before merging. Turn off where PRs rarely affect
+    # each other, such as blog posts, so merging one doesn't hold up the rest.
+    require_up_to_date = optional(bool, true)
     # Versioned with automatic tags: every merge to main is tagged v<major>.<minor>.<patch>
     # (by the repo's own workflow). Adds the release labels that choose a bigger bump, and
     # protects v* tags from being moved or deleted.
